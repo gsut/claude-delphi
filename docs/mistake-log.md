@@ -43,7 +43,8 @@ experiment must not change the measured variable as a side effect, and the measu
 (a command written into a document is tried exactly as written there — redirection and pipe included — and its output is
 fed to the next step; on Windows, Python writes redirected output in the console code page, not UTF-8).
 After a sentence like "it is slow because of X", if the question "how did I tell this apart?" has no counter or experiment
-as its answer, add that measurement first.
+as its answer, add that measurement first. Before saying "it coincided with X", read the time of both events (file time,
+log, event log) and write them side by side.
 
 **[2] Before interpreting a stored value, verify who wrote it and when.**
 *Check:* before calling a value "corrupt" or putting it into a repair, list every writer of the column
@@ -133,10 +134,16 @@ old behaviour cannot be kept.
 **[14] Tie a lasting side effect to the commit point; enforce assumptions in code.**
 *Check:* for a fix that changes data, find the form's save / apply point and compare the old value with the stored one
 (tie it to a real difference, not to a click). An assumption written in a comment ("the table is unique", "the field is
-filled") is also enforced in code (`LIMIT 1`, a constraint, a condition).
+filled") is also enforced in code (`LIMIT 1`, a constraint, a condition). An unmeasured assumption in the plan's
+Assumptions section that a deleting / terminating / writing condition depends on ("a client opens one session") is
+measured before the code; if the measurement is postponed, the plan says "not measured, this condition depends on it" and
+that measurement becomes the first test step.
 
 **[15] Fix the source of a derived column BEFORE the derivation runs.**
 *Check:* verify, in code order, who reads the field being fixed and whether that read happens before or after the fix.
+When a piece of work moves to a different moment (say from "theme is applied" to "window is resized"), search for
+assignments that change each global / field it reads between the two moments (`grep -n "<Name> *:="`); if there is one,
+the value is stored at the old moment and read from there.
 
 ### Delphi and component behaviour
 

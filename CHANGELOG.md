@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Mistake log [14] (and the Turkish copy): an unmeasured plan assumption that a deleting / terminating / writing condition
+  depends on is measured before the code, or becomes the first test step. From a real case: "a client opens one database
+  session" was assumed, the data-access library kept a second one, and the maintenance step terminated it.
+- Mistake log [1] (and the Turkish copy): before claiming two events coincided, read both timestamps and write them side
+  by side. From a real case: a slowdown was blamed on a build that had finished 40 minutes earlier.
+- Mistake log [15] (and the Turkish copy): when work moves to a different moment, look for assignments that change the
+  globals / fields it reads between the two moments. From a real case: picking a themed image moved from "apply theme"
+  to "on resize" and read a theme flag that a shortcut flips without applying the theme.
+
 ## v0.5.2 — 27.11.2026
 
 From porting v0.5.1 to a real project:
@@ -132,7 +143,7 @@ repository; the findings below were reproduced before fixing, and each fix has a
 - Mistake log [16] (EN / TR): a new check — when clearing / changing a component property or wiring an event, look in
   the component source whether the part's visibility depends on it (EhLib `EditButton` / `DefaultVisible`); a wired button
   goes into the test instructions only after it was seen on screen.
-- Second job (HP-255; its review found a critical gap: a protected file was writable through an older path):
+- Second job (its review found a critical gap: a protected file was writable through an older path):
   - `diff_routines.py`: a class named in Scope counts as changed when one of its methods changed (a method added to the
     class declaration maps to unit level — false "not changed" entry); comment lines above a routine are matched line by
     line, not per hunk (an explanation added in the same hunk as its new routine was not matched); a unit-level change of
@@ -144,7 +155,7 @@ repository; the findings below were reproduced before fixing, and each fix has a
     after the review).
   - Mistake log [9] (EN / TR): a change that opens a new write path gets a reachability row for read-only / protected
     modes — the general form of that job's critical finding.
-- Third job (HP-256, a small column-header change whose review still found a wrong period name affecting three screens):
+- Third job (a small column-header change whose review still found a wrong period name affecting three screens):
   - `diff_routines.py`: added comment lines at unit level now belong to whatever the next code line declares — a routine
     header or a declaration in the interface / a class — instead of the next routine body further down the file. A
     comment above an interface declaration had been charged to an unrelated routine and reported NOT IN PLAN; the

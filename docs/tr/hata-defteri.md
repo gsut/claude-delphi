@@ -45,7 +45,8 @@ tutuyor" hesabı kanıt değildir. Belirti kelimesi kelimesine okunur ("seçilem
 değişkeni yan etkiyle değiştirmemeli, ölçülen yol kullanıcının kullandığı yol olmalı (belgeye yazılan komut, belgedeki
 biçimiyle — yönlendirme ve boru dahil — denenir ve çıktısı bir sonraki adıma verilir; Windows'ta Python yönlendirilen çıktıyı
 UTF-8 değil konsol kod sayfasıyla yazar). "X yüzünden yavaş" cümlesinden sonra
-"bunu neyle ayırt ettim?" sorusuna sayaç ya da deney adıyla cevap yoksa önce o ölçüm konur.
+"bunu neyle ayırt ettim?" sorusuna sayaç ya da deney adıyla cevap yoksa önce o ölçüm konur. "Şununla aynı zamana denk
+geldi" demeden önce iki olayın saati (dosya zamanı, log, olay günlüğü) okunup yan yana yazılır.
 
 **[2] Saklı bir değeri yorumlamadan önce onu kimin, ne zaman yazdığını doğrula.**
 *Kontrol:* "bozuk" demeden ya da onarıma koymadan önce kolonun bütün yazanları listelenir (`grep -n "<Alan>.Value :="`,
@@ -134,10 +135,14 @@ davranış korunamıyorsa sorulur.
 **[14] Kalıcı yan etki kesinleşme anına bağlanır; varsayım kodda zorlanır.**
 *Kontrol:* veri değiştiren düzeltmede formun kaydet / uygula yeri bulunur, eski değer kayıttakiyle karşılaştırılır
 (tıklamaya değil gerçek farka bağlanır). Yorum satırına giren varsayım ("tablo tekil", "alan dolu") aynı anda kodda da
-garantiye alınır (`LIMIT 1`, kısıt, koşul).
+garantiye alınır (`LIMIT 1`, kısıt, koşul). Planın Varsayımlar bölümünde ölçülmemiş duran ve silen / kesen / yazan bir
+koşulun doğruluğunu taşıyan varsayım ("istemci tek oturum açar") koddan önce ölçülür; ölçüm ertelenirse plana "ölçülmedi,
+şu koşul buna dayanıyor" yazılır ve ilk test adımı o ölçüm olur.
 
 **[15] Türetilmiş kolonu besleyen kaynak türetme çağrısından ÖNCE düzeltilir.**
 *Kontrol:* düzeltilecek alanı kimin okuduğu ve okumanın düzeltmeden önce mi sonra mı olduğu kod sırasıyla doğrulanır.
+Bir iş başka bir ana taşınırken (ör. tema uygulanırken yapılan iş pencere boyutlanırken yapılacaksa) okuduğu her global /
+alan için iki an arasında onu değiştiren atama aranır (`grep -n "<Ad> *:="`); varsa değer eski anda saklanıp oradan okunur.
 
 ### Delphi ve bileşen davranışı
 
