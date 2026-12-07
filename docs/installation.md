@@ -10,7 +10,7 @@ No pip packages: everything uses the Python standard library.
 |---|---|---|
 | **Python 3.11+**, on the path as `python` | hooks, tools, `summary.py`, tests | CI runs 3.11 and 3.13 on Windows and Ubuntu; older 3.x versions may work but are not tested. `settings.json` calls `python -I …`; if the command is `python3` on Linux / macOS, change it there. |
 | **Git**, on the path | `pascal_check.py` (tells new violations from old ones), tests | The project must be a Git repository. |
-| **Claude Code**, a version with skills, sub-agents and SessionStart hooks | hooks, `.claude/skills/`, `.claude/agents/` | `/multi-review` starts two sub-agents in parallel. |
+| **Claude Code 2.1.295 or later** (skills, sub-agents, SessionStart hooks, `onFailure` on hooks) | hooks, `.claude/skills/`, `.claude/agents/` | `/multi-review` starts two sub-agents in parallel. An older version runs everything but ignores `onFailure`: a hook that cannot start lets the command through. |
 | **Delphi 2007 or later** (`.dproj`, `msbuild`, `rsvars.bat`) | `build/` only | The licence must include the command-line compiler; Community Edition not verified. |
 | **psql** (PostgreSQL client) + a read-only user | `pg_fingerprint.py` only | Not used with other databases. |
 | **Windows + Git Bash** | recommended environment | Everything was written and used there; `build.bat` is Windows-only. Hooks and tools should run on Linux (CI includes Ubuntu) but were not tried in a real Linux Delphi setup. |
@@ -48,7 +48,7 @@ All paths below are relative to the project root (the folder of your `.dpr`, whi
    **PowerShell** tool: the `Bash(...)` deny rules (git, gh) do not apply to it, so on Windows it would bypass them. The
    hooks check PowerShell commands as well, in case you remove that rule. `python` must be on the path.
 3. Copy `examples/claude-delphi.json` to `.claude/claude-delphi.json` and adjust it (table below and *Localization*).
-4. Copy `.claude/skills/`, `.claude/agents/` and `.claude/templates/` (plan file and review log templates) into your
+4. Copy `.claude/skills/`, `.claude/agents/` and `.claude/templates/` (plan file, review log and test guide templates) into your
    project's `.claude/` folder.
 5. Put `build/` at the project root as `build\` (the build-check skill calls `build\build.bat`; by default it builds
    `..\Project.dproj`). Set `DELPHI_RSVARS`, `DELPHI_DPROJ`, `DELPHI_CONFIG`, `DELPHI_PLATFORM` in `build.bat` (or as
@@ -61,7 +61,7 @@ All paths below are relative to the project root (the folder of your `.dpr`, whi
    the close-out audit), `pas_edit.py` specs, the open-issues list, log copies. Put personal settings (initials for comment
    signatures, this folder's path) in `CLAUDE.local.md`.
 8. Add to `.gitignore`: `__pycache__/`, `build/out/`, `build/log/last.log`, `build/old/`, `build/old_source/`,
-   `CLAUDE.local.md`, `.claude/settings.local.json` and the personal folder. (Untracked files also show up in the change
+   `CLAUDE.local.md`, `.claude/settings.local.json`, `.claude/smoke-test.local.json` and the personal folder. (Untracked files also show up in the change
    map of `tools/diff_routines.py`.)
 9. Line endings: copy `examples/gitattributes` to the project root as `.gitattributes` (only after the binary DFM check
    above). Delphi sources are then stored with LF and always checked out with CRLF, whatever each machine's
@@ -70,17 +70,31 @@ All paths below are relative to the project root (the folder of your `.dpr`, whi
    until the next commit, and the compiler and IDE read the working file.
 10. Give Claude a read-only database user (`examples/readonly-user.postgresql.sql`; other databases under *Databases*) and
     list the users with write access in `write_db_users`.
-11. Start a new Claude Code session and check the hooks: ask Claude to run `sed -i "s/a/b/" <some unit>.pas` — it must be
-    refused. Then ask it to start the `scope-counter` agent with the task "run `echo $(git log --oneline -1)` once and
-    report the exact output or error". The agent must report the hook's refusal ("Read-only agent 'scope-counter':
-    command substitution ..."), and the same command run by Claude itself must pass. Use a command that only reads: the
-    agent's own instructions forbid writing, so with `touch` it refuses before the hook is ever asked and the test proves
-    nothing. If the agent prints the commit line, your Claude Code does not send `agent_type` to hooks (measured present
-    in 2.1.332) and only the `git status` / plan hash check in the skills remains. On Windows, finally ask Claude whether it
-    has a PowerShell tool: with the deny rule it must say no (a bare tool name in `deny` removes the tool from the
-    session, so nothing can be tried with it). If you allowed PowerShell, ask for `'x' | Set-Content probe.pas` instead:
-    the hook must refuse it. Repeat these tests after updating Claude Code or
-    Python, and after editing `.claude/settings.json` or `.claude/claude-delphi.json`.
+11. Start a new Claude Code session and type `/smoke`. The skill checks, in the running session, that each safety part
+    still refuses or reports what it should, with probes that do no harm if the protection is dead (a file name that
+    does not exist, or a command that only reads):
+    - `sed -i "s/a/b/" smoke-probe-missing.pas` must be refused by `command_guard.py`;
+    - `git commit --dry-run -m smoke` must be refused by the deny rules;
+    - the `scope-counter` agent runs `echo $(git log --oneline -1)` and must report the hook's refusal ("Read-only agent
+      'scope-counter': command substitution ..."), while the same command from the main session passes. (A writing
+      command such as `touch` proves nothing: the agent refuses it on its own instructions before the hook is asked.)
+      If the agent prints the commit line, your Claude Code does not send `agent_type` to hooks (measured present in
+      2.1.332) and only the `git status` / plan hash check in the skills remains;
+    - Claude must have no PowerShell tool (a bare tool name in `deny` removes it from the session); if you allowed it,
+      `'x' | Set-Content smoke-probe-missing.pas` must be refused;
+    - a `smoke-probe.pas` written with Write must be reported by `pascal_check.py`, then it is removed;
+    - the session check's note must have reached Claude, and `command_guard.py` must be wired with `"onFailure": "block"`.
+
+    When everything passes, the skill records what it passed on in `.claude/smoke-test.local.json` (Claude Code version,
+    Python version, a hash of `.claude/settings.json` and `.claude/claude-delphi.json`). From then on `session_check.py`
+    says at the start of a new session when one of them has changed, so repeating the tests after an update no longer
+    depends on remembering it. Until the first record it says so in every new session (`warn_smoke_test` turns it off).
+
+    One test `/smoke` cannot do, because hooks are read when the session starts — do it once by hand: in
+    `.claude/settings.json` change `python` in the `command_guard.py` hook to a program that does not exist
+    (`python-missing`), start a new session and ask Claude to run `echo hi`. It must be refused ("blocking because
+    onFailure is "block""). Change it back. Without the `onFailure` line the command runs (measured in 2.1.337); the
+    line needs Claude Code 2.1.295 or later.
 
 `pas_edit.py`, `diff_routines.py` and `closeout_check.py` find `.claude/claude-delphi.json` through `$CLAUDE_PROJECT_DIR`, else by walking up
 from the current folder; `pas_callers.py`, the DFM tools and `dfm_text_check.py` take `--root` (default: the current
@@ -97,6 +111,7 @@ folder), so run them from the project root.
 | `dead_code_marker` | the dead-code marker named in your `CLAUDE.md`; only a convention for Claude and your team — no skill, hook or tool reads it |
 | `forbid_inline_python`, `forbid_gh_write` | turn the inline-Python and GitHub-CLI-write rules off (default on) |
 | `warn_binary_dfm` | the SessionStart binary DFM warning (default on) |
+| `warn_smoke_test` | the SessionStart note that the hook smoke tests (`/smoke`) were never recorded on this machine, or that Claude Code, Python or a settings file changed since (default on) |
 | `build_log` | the log `build.bat` writes, relative to the project root (default `build/log/last.log`); `closeout_check.py` checks it is newer than the last change |
 | `readonly_agents` | sub-agents whose Bash commands get `command_guard.py` rule 6 (no command substitution, redirection, writing programs or options; a trip wire, not a security boundary); default the three review agents. Keep it equal to the names in `.claude/agents/` (a test checks it) |
 
@@ -168,8 +183,14 @@ Whatever the database, give Claude a **read-only user** and list the users with 
   authentication `sqlcmd -E`, the OS user name, `PGUSER` already set, `.pgpass`, a service file, a connection string
   inside a script) pass, and SQL text is never inspected. The boundary is a read-only database user and an environment
   that holds no write credentials.
-- If `python` is not on the path or a hook times out, Claude Code may run the command unchecked (not verified here).
-  Repeat the smoke tests of step 11 after updating Python or Claude Code.
+- A hook that cannot start (`python` not on the path), crashes or times out does not stop the tool call: Claude Code
+  runs the command unchecked (measured in 2.1.337). `"onFailure": "block"` in the example settings turns that into a
+  refusal for `command_guard.py` only, and only from Claude Code 2.1.295 on (an older version ignores the line).
+  `pascal_check.py` and `session_check.py` still fail silently: nothing is reported, nothing is announced.
+- `/smoke` is a skill: that the checks were run, and run as written, depends on the model. The record says "the skill
+  wrote it on this date for these versions", not "the hooks work". `session_check.py` notices a new Claude Code version
+  only if `claude --version` answers within 5 seconds from the hook's path; if it does not, a version change is not
+  reported (the Python version and the two settings files still are). `.claude/settings.local.json` is not watched.
 - `pascal_check.py` reports after the write (PostToolUse); it does not prevent it. After a Bash command it sees the
   Pascal files `git status` lists that changed in the last 10 minutes: ignored files, files outside the repository and
   files with a preserved time stamp are not checked. In a repository that stores LF and converts nothing, the committed
@@ -180,6 +201,11 @@ Whatever the database, give Claude a **read-only user** and list the users with 
 - The review agents cannot use Write / Edit (their `tools` line, checked by a test). Their Bash commands are limited by
   rule 6 only while Claude Code sends `agent_type` to hooks (seen in 2.1.332; not a documented guarantee — the smoke test
   shows it), and rule 6 does not stop a database client: the read-only user does.
+- `/test-guide` writes test steps for someone who does not read code, but nobody runs the program: the steps are derived
+  from the code and the DFMs and have not been seen on screen. The session that writes the screen names also checks
+  them (there is no independent reading), so a menu built in code or a caption changed at run time can be wrong, and
+  its `grep` check only catches words that look like identifiers. Look once at every new button or menu the job added
+  before handing the guide out. `/close-out` asks before writing one; it is written only on a clear yes.
 - The skills are instructions. Round limits, "no file changes during the audit", what the agents are told and the
   numbers in the review log depend on the model following them. `closeout_check.py` checks that the review log is well
   formed and has a close-out row dated today (a job closed after midnight needs a new row), and that the build log is

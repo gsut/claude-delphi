@@ -67,7 +67,7 @@ limits: **[docs/installation.md](docs/installation.md)**. Start with its first s
 
 ```text
 ├── hooks/
-│   ├── session_check.py      # SessionStart: Warns (through Claude) if the project has binary DFMs
+│   ├── session_check.py      # SessionStart: Warns (through Claude) about binary DFMs and hook smoke tests that are not current
 │   ├── command_guard.py      # PreToolUse: Blocks sed -i, inline Python, DB write users, gh write commands, review-agent writes
 │   └── pascal_check.py       # PostToolUse: Guards encoding (CP125x), CRLF, forbidden patterns, comment signatures, binary DFMs
 ├── build/
@@ -84,9 +84,9 @@ limits: **[docs/installation.md](docs/installation.md)**. Start with its first s
 │   ├── closeout_check.py     # Mechanical close-out checks: measure lines, .bak, CreateForm, form registration, build age
 │   └── dfm_text_check.py     # Lists binary DFMs that must be converted to text
 ├── .claude/
-│   ├── skills/               # Custom workflows: /build-check, /triage, /review, /multi-review, /close-out
+│   ├── skills/               # Custom workflows: /build-check, /triage, /review, /multi-review, /close-out, /test-guide, /smoke
 │   ├── agents/               # Specialized sub-agents: scope-counter, devils-advocate, closeout-auditor
-│   └── templates/            # plan.md (section markers the tools read), reviews.md (review log, one row per round)
+│   └── templates/            # plan.md (section markers the tools read), reviews.md (review log, one row per round), test-guide.md
 ├── docs/
 │   ├── installation.md       # Requirements, installation, settings, localization, databases, limits
 │   ├── mistake-log.md        # Methodology, template, and 20 starter rules

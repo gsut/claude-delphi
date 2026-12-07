@@ -11,7 +11,7 @@ Pip paketi yok: her şey Python'un standart kütüphanesiyle çalışır.
 |---|---|---|
 | **Python 3.11+**, `python` adıyla yolda | hook'lar, araçlar, `summary.py`, testler | CI, Windows ve Ubuntu'da 3.11 ve 3.13 ile çalışır; daha eski 3.x sürümleri çalışabilir ama denenmedi. `settings.json` `python -I …` çağırır; Linux / macOS'ta komut `python3` ise orada değiştirin. |
 | **Git**, yolda | `pascal_check.py` (yeni ihlali eskisinden ayırır), testler | Proje bir Git deposu olmalı. |
-| **Claude Code**, skill, alt ajan ve SessionStart hook'u destekleyen bir sürüm | hook'lar, `.claude/skills/`, `.claude/agents/` | `/multi-review` iki alt ajanı paralel başlatır. |
+| **Claude Code 2.1.295 ve sonrası** (skill, alt ajan, SessionStart hook'u, hook'larda `onFailure`) | hook'lar, `.claude/skills/`, `.claude/agents/` | `/multi-review` iki alt ajanı paralel başlatır. Daha eski bir sürüm her şeyi çalıştırır ama `onFailure`'ı yok sayar: başlatılamayan hook komutu geçirir. |
 | **Delphi 2007 ve sonrası** (`.dproj`, `msbuild`, `rsvars.bat`) | yalnız `build/` | Lisans komut satırı derleyicisini kapsamalı; Community Edition doğrulanmadı. |
 | **psql** (PostgreSQL istemcisi) + salt okunur kullanıcı | yalnız `pg_fingerprint.py` | Başka veritabanında kullanılmaz. |
 | **Windows + Git Bash** | önerilen ortam | Her şey burada yazıldı ve kullanıldı; `build.bat` yalnız Windows. Hook'lar ve araçlar Linux'ta da çalışmalı (CI'da Ubuntu var), ama gerçek bir Linux Delphi ortamında denenmedi. |
@@ -49,7 +49,7 @@ Aşağıdaki yollar proje köküne göredir (`.dpr`'nin bulunduğu dizin; bir Gi
    kuralları (git, gh) ona uygulanmaz, Windows'ta onları atlatırdı. O kuralı kaldırırsanız diye hook'lar PowerShell
    komutlarını da denetler. `python` yolda olmalı.
 3. `examples/claude-delphi.json` → `.claude/claude-delphi.json`; aşağıdaki tabloya ve *Yerelleştirme* bölümüne göre düzenleyin.
-4. `.claude/skills/`, `.claude/agents/` ve `.claude/templates/` (plan dosyası ve inceleme kaydı şablonları) → projenizin
+4. `.claude/skills/`, `.claude/agents/` ve `.claude/templates/` (plan dosyası, inceleme kaydı ve test yönergesi şablonları) → projenizin
    `.claude/` dizinine.
 5. `build/` → proje kökünde `build\` olarak (derleme skill'i `build\build.bat`'ı çağırır; varsayılan olarak
    `..\Project.dproj`'u derler). `build.bat`'ta (ya da ortam değişkeniyle) `DELPHI_RSVARS`, `DELPHI_DPROJ`, `DELPHI_CONFIG`,
@@ -62,7 +62,7 @@ Aşağıdaki yollar proje köküne göredir (`.dpr`'nin bulunduğu dizin; bir Gi
    denetimi buradan okur), `pas_edit.py` spec'leri, açık işler listesi, log kopyaları. Kişisel ayarlar (yorum imzasındaki baş
    harfler, bu dizinin yolu) `CLAUDE.local.md`'ye.
 8. `.gitignore`'a: `__pycache__/`, `build/out/`, `build/log/last.log`, `build/old/`, `build/old_source/`,
-   `CLAUDE.local.md`, `.claude/settings.local.json` ve kişisel dizin. (İzlenmeyen dosyalar `tools/diff_routines.py`'nin
+   `CLAUDE.local.md`, `.claude/settings.local.json`, `.claude/smoke-test.local.json` ve kişisel dizin. (İzlenmeyen dosyalar `tools/diff_routines.py`'nin
    değişiklik haritasında da görünür.)
 9. Satır sonları: `examples/gitattributes`'ı proje köküne `.gitattributes` olarak kopyalayın (yalnız yukarıdaki ikili DFM
    denetiminden sonra). Delphi kaynakları depoda LF tutulur, her makinenin `core.autocrlf` ayarından bağımsız olarak her zaman
@@ -71,17 +71,31 @@ Aşağıdaki yollar proje köküne göredir (`.dpr`'nin bulunduğu dizin; bir Gi
    kalır, derleyici ve IDE de diskteki dosyayı okur.
 10. Claude'a salt okunur bir veritabanı kullanıcısı verin (`examples/readonly-user.postgresql.sql`; diğer veritabanları
     *Veritabanları* bölümünde) ve yazma yetkili kullanıcıları `write_db_users`'a yazın.
-11. Yeni bir Claude Code oturumu açıp hook'ları deneyin: Claude'dan `sed -i "s/a/b/" <bir birim>.pas` çalıştırmasını isteyin —
-    reddedilmeli. Sonra `scope-counter` ajanını "`echo $(git log --oneline -1)` komutunu bir kez çalıştır, çıktıyı ya da
-    hatayı aynen bildir" göreviyle başlatmasını isteyin. Ajan hook'un reddini bildirmeli ("Read-only agent
-    'scope-counter': command substitution ..."); aynı komutu Claude kendisi çalıştırınca geçmeli. Yalnız okuyan bir komut
-    kullanın: ajanın kendi talimatı yazmayı yasakladığı için `touch` ile hook'a hiç sorulmadan reddeder ve test bir şey
-    kanıtlamaz. Ajan commit satırını yazdırırsa Claude Code sürümünüz hook'lara `agent_type` göndermiyordur
-    (2.1.332'de geldiği ölçüldü); o zaman yalnız skill'lerdeki `git status` / plan özeti kontrolü kalır. Windows'ta son
-    olarak Claude'a PowerShell aracı olup olmadığını sorun: yasak kuralıyla "yok" demeli (`deny`'daki çıplak araç adı aracı
-    oturumdan tamamen kaldırır, onunla hiçbir şey denenemez). PowerShell'e izin verdiyseniz bunun yerine
-    `'x' | Set-Content probe.pas` isteyin: hook reddetmeli. Bu testleri Claude Code ya da Python
-    güncellendikten, `.claude/settings.json` ya da `.claude/claude-delphi.json` düzenlendikten sonra tekrarlayın.
+11. Yeni bir Claude Code oturumu açıp `/smoke` yazın. Skill, çalışan oturumda her güvenlik parçasının hâlâ reddetmesi
+    ya da bildirmesi gerekeni yaptığını dener; yoklamalar koruma ölüyse bile zarar vermez (var olmayan bir dosya adı ya da
+    yalnız okuyan bir komut):
+    - `sed -i "s/a/b/" smoke-probe-missing.pas` komutunu `command_guard.py` reddetmeli;
+    - `git commit --dry-run -m smoke` komutunu yasak kuralları reddetmeli;
+    - `scope-counter` ajanı `echo $(git log --oneline -1)` çalıştırır ve hook'un reddini bildirmeli ("Read-only agent
+      'scope-counter': command substitution ..."); aynı komut ana oturumda geçmeli. (`touch` gibi yazan bir komut bir şey
+      kanıtlamaz: ajan kendi talimatı gereği hook'a hiç sorulmadan reddeder.) Ajan commit satırını yazdırırsa Claude Code
+      sürümünüz hook'lara `agent_type` göndermiyordur (2.1.332'de geldiği ölçüldü); o zaman yalnız skill'lerdeki
+      `git status` / plan özeti kontrolü kalır;
+    - Claude'un PowerShell aracı olmamalı (`deny`'daki çıplak araç adı aracı oturumdan kaldırır); izin verdiyseniz
+      `'x' | Set-Content smoke-probe-missing.pas` reddedilmeli;
+    - Write ile yazılan `smoke-probe.pas`'ı `pascal_check.py` bildirmeli; dosya sonra silinir;
+    - oturum denetiminin notu Claude'a ulaşmış, `command_guard.py` de `"onFailure": "block"` ile bağlanmış olmalı.
+
+    Hepsi geçince skill neyle geçtiğini `.claude/smoke-test.local.json`'a yazar (Claude Code sürümü, Python sürümü,
+    `.claude/settings.json` ve `.claude/claude-delphi.json` özeti). Bundan sonra `session_check.py`, bunlardan biri
+    değiştiğinde yeni oturumun başında söyler; güncellemeden sonra testleri tekrarlamak artık hatırlamaya bağlı değildir.
+    İlk kayda kadar her yeni oturumda bunu söyler (`warn_smoke_test` kapatır).
+
+    `/smoke`'un yapamadığı tek test, hook'lar oturum başlarken okunduğu için — bir kez elle yapın:
+    `.claude/settings.json`'da `command_guard.py` hook'undaki `python`'u var olmayan bir programla değiştirin
+    (`python-missing`), yeni bir oturum açıp Claude'dan `echo hi` çalıştırmasını isteyin. Reddedilmeli ("blocking because
+    onFailure is "block""). Sonra geri alın. `onFailure` satırı olmadan komut çalışır (2.1.337'de ölçüldü); satır
+    Claude Code 2.1.295 ve sonrasını ister.
 
 `pas_edit.py`, `diff_routines.py` ve `closeout_check.py` `.claude/claude-delphi.json`'ı `$CLAUDE_PROJECT_DIR`'dan, yoksa bulunduğu dizinden
 yukarı çıkarak bulur; `pas_callers.py`, DFM araçları ve `dfm_text_check.py` `--root` alır (varsayılan: bulunulan dizin), onları
@@ -98,6 +112,7 @@ proje kökünden çalıştırın.
 | `dead_code_marker` | `CLAUDE.md`'nizde anılan ölü kod işareti; yalnız Claude ve ekip için bir kural — hiçbir skill, hook ya da araç okumaz |
 | `forbid_inline_python`, `forbid_gh_write` | gömülü Python ve GitHub CLI yazma kurallarını kapatır (varsayılan açık) |
 | `warn_binary_dfm` | SessionStart'taki ikili DFM uyarısı (varsayılan açık) |
+| `warn_smoke_test` | hook duman testlerinin (`/smoke`) bu makinede hiç kaydedilmediğini ya da o günden beri Claude Code'un, Python'un veya bir ayar dosyasının değiştiğini söyleyen SessionStart notu (varsayılan açık) |
 | `build_log` | `build.bat`'ın yazdığı günlük, proje köküne göre (varsayılan `build/log/last.log`); `closeout_check.py` son değişiklikten yeni olduğunu denetler |
 | `readonly_agents` | Bash komutlarına `command_guard.py` 6. kuralı uygulanan alt ajanlar (komut ikamesi, yönlendirme, yazan program ve seçenek yok; bir tetik teli, güvenlik sınırı değil); varsayılan üç inceleme ajanı. `.claude/agents/` içindeki adlarla aynı tutun (bir test denetler) |
 
@@ -168,8 +183,14 @@ Veritabanı hangisi olursa olsun Claude'a **salt okunur bir kullanıcı** verin,
   `sqlcmd -E`, işletim sistemi kullanıcı adı, önceden ayarlanmış `PGUSER`, `.pgpass`, servis dosyası, betik içindeki
   bağlantı dizesi) geçer; SQL metni hiç incelenmez. Sınır, salt okunur veritabanı kullanıcısı ve yazma kimliği taşımayan
   bir ortamdır.
-- `python` yolda değilse ya da hook zaman aşımına uğrarsa Claude Code komutu denetimsiz çalıştırabilir (burada
-  doğrulanmadı). Python ya da Claude Code güncellendikten sonra 11. adımdaki duman testlerini tekrarlayın.
+- Başlatılamayan (`python` yolda değil), çöken ya da zaman aşımına uğrayan bir hook araç çağrısını durdurmaz: Claude Code
+  komutu denetimsiz çalıştırır (2.1.337'de ölçüldü). Örnek ayarlardaki `"onFailure": "block"` bunu yalnız
+  `command_guard.py` için, yalnız Claude Code 2.1.295'ten itibaren redde çevirir (eski sürüm satırı yok sayar).
+  `pascal_check.py` ve `session_check.py` yine sessizce düşer: hiçbir şey bildirilmez, hiçbir şey duyurulmaz.
+- `/smoke` bir skill'dir: denemelerin yapıldığı ve yazıldığı gibi yapıldığı modele bağlıdır. Kayıt "skill bunu şu tarihte
+  şu sürümler için yazdı" der, "hook'lar çalışıyor" demez. `session_check.py` yeni bir Claude Code sürümünü ancak
+  `claude --version` hook'un yolundan 5 saniye içinde yanıt verirse fark eder; vermezse sürüm değişikliği bildirilmez
+  (Python sürümü ve iki ayar dosyası yine bildirilir). `.claude/settings.local.json` izlenmez.
 - `pascal_check.py` yazmadan sonra bildirir (PostToolUse); yazmayı önlemez. Bash komutundan sonra `git status`'un
   listelediği ve son 10 dakikada değişmiş Pascal dosyalarını görür: yok sayılan dosyalar, depo dışındaki dosyalar ve
   zaman damgası korunmuş dosyalar denetlenmez. LF saklayan ve hiçbir dönüşüm yapmayan bir depoda commit'teki hâl CRLF
@@ -180,6 +201,11 @@ Veritabanı hangisi olursa olsun Claude'a **salt okunur bir kullanıcı** verin,
 - İnceleme ajanları Write / Edit kullanamaz (`tools` satırı, bir test denetler). Bash komutlarını 6. kural ancak Claude Code
   hook'lara `agent_type` gönderdikçe sınırlar (2.1.332'de görüldü; belgelenmiş bir güvence değil — duman testi gösterir)
   ve 6. kural bir veritabanı istemcisini durdurmaz: salt okunur kullanıcı durdurur.
+- `/test-guide` kod okumayan biri için test adımları yazar, ama programı kimse çalıştırmaz: adımlar koddan ve DFM'lerden
+  türetilir, ekranda görülmemiştir. Ekran adlarını yazan oturum kendisi denetler (bağımsız bir okuma yok); kodla kurulan
+  bir menü ya da çalışma zamanında değişen bir başlık yanlış olabilir, `grep` denetimi de yalnız tanımlayıcıya benzeyen
+  sözcükleri yakalar. Yönergeyi dağıtmadan önce işin eklediği her yeni düğmeye ya da menüye bir kez ekranda bakın.
+  `/close-out` yazmadan önce sorar; yalnız açık bir "evet" ile yazılır.
 - Skill'ler talimattır. Tur sınırları, "denetim sürerken dosya değişmez", ajanlara söylenenler ve inceleme kaydındaki
   sayılar modelin onlara uymasına bağlıdır. `closeout_check.py` inceleme kaydının biçimini ve bugün tarihli bir kapanış
   satırını (gece yarısından sonra kapanan iş yeni satır ister), derleme günlüğünün kaynaklardan yeni olduğunu denetler —

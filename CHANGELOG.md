@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+- `/test-guide` (new skill) and `.claude/templates/test-guide.md`: after a fix, writes `<id>-test.md` next to the plan
+  file — test steps for someone who uses the program but does not read code (one action per step, what to see, what
+  was seen before the fix) and a short note for the customer. Screen names are read from the DFMs and listed with
+  `file:line` in the report, not in the guide; the skill checks its own text with visible steps (no identifier-like
+  words, every bold name has evidence, every step has a result to see). No reader agent yet: to be designed from the
+  mistakes real use shows. `/close-out` gets a last step that asks once whether to write the guide; it is written only
+  on a clear yes, and not offered for a job that changed nothing a user sees.
+
+- `examples/settings.json`: `"onFailure": "block"` on the `command_guard.py` hook. A hook that cannot start let the
+  command through: measured in Claude Code 2.1.337 with `python` replaced by a program that does not exist — without the
+  line `echo` ran, with it the call was refused ("blocking because onFailure is "block""). Needs 2.1.295 or later. The
+  guide's "not verified" note on this is replaced by the measurement and a one-time manual test.
+- `/smoke` (new skill): the three manual smoke tests of installation step 11 as one command, plus checks for what had none
+  (git deny rules, the agents' tool list, `pascal_check.py` after a write, the session check's note reaching Claude,
+  the `onFailure` line). Probes are harmless when the protection is dead. On a pass it runs
+  `session_check.py --record-smoke`, which writes `.claude/smoke-test.local.json` (not committed).
+- `session_check.py`: at the start of a new session, says when the smoke tests were never recorded on this machine or
+  when the Claude Code version, the Python version, `.claude/settings.json` or `.claude/claude-delphi.json` changed
+  since the record (`warn_smoke_test`, default on). Before, repeating the tests after an update depended on remembering.
+- `hook_common.project_root()`: without `CLAUDE_PROJECT_DIR` (a hook script run by hand; Claude Code sets the variable
+  for hooks only) the project is the one the hook is installed in (`<root>/.claude/hooks/`), then the current folder.
+  From porting to a real project: `session_check.py --record-smoke` run from another folder wrote the record there.
+
 - Mistake log [14] (and the Turkish copy): an unmeasured plan assumption that a deleting / terminating / writing condition
   depends on is measured before the code, or becomes the first test step. From a real case: "a client opens one database
   session" was assumed, the data-access library kept a second one, and the maintenance step terminated it.

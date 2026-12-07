@@ -68,6 +68,8 @@ folders) live in `CLAUDE.local.md`, which is not committed.
 
 - `hooks\session_check.py` — at session start, lists binary DFMs if the project has any. If it does, tell the developer in
   the first answer and do not touch those files: they must be converted to text first (IDE: right-click the form > Text DFM).
+  It also says when the hook smoke tests are not current (never recorded, or Claude Code / Python / a settings file
+  changed since): tell the developer in the first answer and offer `/smoke`.
 - `hooks\command_guard.py` — refuses inline Python, `sed -i` / redirection on protected files, write-access DB users,
   GitHub CLI commands that write, and commands of the read-only review agents that write (a trip wire, not a boundary).
 - `hooks\pascal_check.py` — reports new bare LFs, wrong encoding, project-specific forbidden patterns, double signatures
@@ -77,7 +79,8 @@ folders) live in `CLAUDE.local.md`, which is not committed.
   `diff_routines.py` (change map: diff hunks → routines / DFM objects, checked against the plan), `closeout_check.py`
   (mechanical close-out checks), `dfm_text_check.py` (binary DFM list).
 - Commands: `/build-check`, `/triage`, `/review`, `/multi-review`, `/close-out` (with the independent `closeout-auditor`
-  agent before the commit).
+  agent before the commit; it ends by asking whether to write a test guide), `/test-guide` (test steps a non-programmer
+  can follow; only on the developer's yes), `/smoke` (do the hooks still refuse and report in this Claude Code?).
 - A new mistake that a pattern can catch goes into these checks, not into the mistake log.
 
 ## Not committed

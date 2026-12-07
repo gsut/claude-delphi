@@ -13,8 +13,19 @@ import sys
 SETTINGS_FILE = os.path.join(".claude", "claude-delphi.json")
 
 
+def installed_root():
+    """the project root when this file lives in <root>/.claude/hooks/, else None (e.g. run from this repository)"""
+    hooks = os.path.dirname(os.path.abspath(__file__))
+    claude = os.path.dirname(hooks)
+    if os.path.basename(hooks).lower() == "hooks" and os.path.basename(claude).lower() == ".claude":
+        return os.path.dirname(claude)
+    return None
+
+
 def project_root():
-    return os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+    # Claude Code sets CLAUDE_PROJECT_DIR for hooks, not for a Bash command: a hook script run by hand from another
+    # folder (session_check.py --record-smoke) must not take that folder for the project.
+    return os.environ.get("CLAUDE_PROJECT_DIR") or installed_root() or os.getcwd()
 
 
 def load_settings(defaults, root=None):

@@ -70,7 +70,7 @@ Gereksinimler, adım adım kurulum, `claude-delphi.json`'daki her ayar, yerelle�
 
 ```text
 ├── hooks/
-│   ├── session_check.py      # SessionStart: Projede ikili DFM varsa (Claude aracılığıyla) uyarır
+│   ├── session_check.py      # SessionStart: İkili DFM'leri ve güncel olmayan hook duman testlerini (Claude aracılığıyla) bildirir
 │   ├── command_guard.py      # PreToolUse: sed -i, satır içi Python, yazma yetkili DB kullanıcıları, gh yazma komutları ve inceleme ajanlarının yazmasını engeller
 │   └── pascal_check.py       # PostToolUse: Kodlama (CP125x), CRLF, yasaklı desenler, yorum imzaları ve ikili DFM'leri denetler
 ├── build/
@@ -87,9 +87,9 @@ Gereksinimler, adım adım kurulum, `claude-delphi.json`'daki her ayar, yerelle�
 │   ├── closeout_check.py     # Mekanik kapanış denetimleri: ölçüm satırı, .bak, CreateForm, form kaydı, derleme tarihi
 │   └── dfm_text_check.py     # Metne çevrilmesi gereken ikili DFM'leri listeler
 ├── .claude/
-│   ├── skills/               # Özel iş akışları: /build-check, /triage, /review, /multi-review, /close-out
+│   ├── skills/               # Özel iş akışları: /build-check, /triage, /review, /multi-review, /close-out, /test-guide, /smoke
 │   ├── agents/               # Uzman alt ajanlar: scope-counter, devils-advocate, closeout-auditor
-│   └── templates/            # plan.md (araçların okuduğu bölüm işaretleri), reviews.md (inceleme kaydı, tur başına satır)
+│   └── templates/            # plan.md (araçların okuduğu bölüm işaretleri), reviews.md (inceleme kaydı, tur başına satır), test-guide.md
 ├── docs/
 │   ├── installation.md       # Gereksinimler, kurulum, ayarlar, yerelleştirme, veritabanları, sınırlar (Türkçesi: tr/kurulum.md)
 │   ├── mistake-log.md        # Yöntem, şablon ve 20 başlangıç kuralı (Türkçesi: tr/hata-defteri.md)

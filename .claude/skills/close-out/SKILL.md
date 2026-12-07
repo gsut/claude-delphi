@@ -106,3 +106,16 @@ If the mistake under heading 3 of step 6 is of a **repeatable** kind, it is reco
   wrong by a measurement is fixed in the same turn and reported separately.
 - A one-off accident is not recorded. A mistake a pattern can catch goes into a hook, not the log; a job with known steps
   goes into a skill.
+
+## 8. Ask about a test guide
+
+After the report and the mistake log, as the last line of your answer, ask the developer once, in their language:
+"Shall I write a test guide for this job?" (a guide someone who does not read code can follow: `/test-guide`).
+
+- A clear yes → run `/test-guide <id>`.
+- No, no answer, an unclear answer, or the developer moves on to something else → do not write it and do not ask again;
+  the developer can type `/test-guide <id>` later.
+- If the job changed nothing a user of the program can see (documents only, a build or tool change), do not ask; the
+  report says "test guide not offered: nothing a user would see".
+
+The question comes after the report, never before it, and the report does not wait for the answer.
