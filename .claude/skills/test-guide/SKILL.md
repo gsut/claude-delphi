@@ -14,7 +14,7 @@ answer or a change of subject means no.
 The plan file's test steps are the developer's notes: record type, menu path, routine names. This guide is for the
 person who tests the build before release — they know the program's screens, not its code — and for the customer. Nobody
 runs the program while it is written: every step is derived from the code and the DFMs, so every name on screen is read
-from the DFM, never from memory (mistake log [8]).
+from the DFM or from the code line that sets it, never from memory (mistake log [8]).
 
 ## 1. Read the job
 
@@ -27,7 +27,9 @@ this session and say so in the report.
 
 For every menu item, tab, button and window the guide will name:
 
-- the `Caption` in the DFM, exactly as written (non-ASCII letters are `#nnn` escapes there: decode them);
+- the `Caption` in the DFM, exactly as written (non-ASCII letters are `#nnn` escapes there: decode them); when the
+  caption is set in code (a menu built in code, a shared window that gets its title as a parameter), the evidence is
+  the code line that assigns the constant;
 - its parent chain (form → page → panel), which gives the path the tester clicks through;
 - `Visible` / `Enabled` in the DFM, and run-time assignments that change them or the caption
   (`grep -n "<Name>\.\(Caption\|Visible\|Enabled\) *:="`);
@@ -38,19 +40,30 @@ Keep this as an evidence table for the report, **not** in the guide:
 | Name on screen | Kind (menu / tab / button / window) | `file:line` | Visible when |
 |---|---|---|---|
 
-A name you cannot find in a DFM is not written into the guide, not even marked "unverified": ask the developer what it
-is called on screen.
+A name you cannot find in a DFM or in a code line that assigns it is not written into the guide as a name, not even
+marked "unverified". This happens with text built at run time (tree nodes, list rows) and with controls that carry no
+text (an icon button), also when a screenshot in the ticket or the team's own word for it seems to give the name.
+Describe the thing by where it is and what it does ("the drop-down button at the top left of the list"), list it in
+the report and ask the developer what it is called on screen. When only part of a caption changes at run time (a
+letter or number added to a column title), write the part that stays.
 
 ## 3. Write the guide
 
 Copy `.claude/templates/test-guide.md` to `<id>-test.md` next to the plan file and fill it in, in the developer's
-language.
+language. If the project's `CLAUDE.md` names another format or place for the guide (HTML, because the text is pasted
+into a ticket system that shows Markdown marks as plain characters), follow that; the checks of step 4 then count the
+same things in that format.
 
 Rules for the text:
 
-- Every step is **one action** and then **what you should see**. A step with nothing to see is not a step.
+- Every step is **one action** and then **what you should see**, under "Steps" and under "Also check" alike. A step
+  with nothing to see is not a step. Pick one fixed phrase for "You should see:" in the guide's language and use it in
+  every step; step 4 counts it.
 - Every step also says what was seen **before** the fix, when the two differ.
-- Names on screen exactly as on screen, in bold; a path as **Menu > Submenu > Item**.
+- Names on screen exactly as on screen, in bold; in a path every name is bold on its own (**Menu** > **Submenu** >
+  **Item**), so that each one can be matched to its evidence row.
+- A text the program shows (a message, a hint) is copied from the code as it is, in quotation marks and not bold; it
+  is not a name and gets no evidence row.
 - No routine, table, field, flag or file name. A technical word is used only if it is written on the screen.
 - The team's and the customer's words are not guessed (mistake log [13]): if you do not know what the users call a thing,
   ask.
@@ -66,13 +79,14 @@ Rules for the text:
 Show each of these, do not assert them:
 
 - **No code words left:** search the guide for words that look like identifiers and for file and SQL words, e.g.
-  `grep -n -E "\bT[A-Z][A-Za-z0-9]+\b|[A-Za-z0-9]_[A-Za-z0-9]|\.(pas|dfm|dpr|sql)\b|:=|\b(SELECT|UPDATE|INSERT|DELETE|WHERE)\b" <id>-test.md`.
-  Every hit is either rewritten or kept with the reason "written like this on the screen" and its row in the evidence
-  table.
+  `grep -n -E "\bT[A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*\b|\bT[a-z]+[A-Z][A-Za-z0-9]*\b|[A-Za-z0-9]_[A-Za-z0-9]|\.(pas|dfm|dpr|sql)\b|:=|\b(SELECT|UPDATE|INSERT|DELETE|WHERE)\b" <id>-test.md`
+  (the class-name part wants a lower-case letter, so abbreviations in capitals that start with T do not hit). Add the
+  project's own prefixes for units, data modules and database names. Every hit is either rewritten or kept with the
+  reason "written like this on the screen" and its row in the evidence table.
 - **Every name has evidence:** the number of distinct bold names in Part A equals the number of rows in the evidence
   table; list any that differ.
-- **Every step can be judged:** the number of steps equals the number of "you should see" lines (in whatever words the
-  guide's language uses for it).
+- **Every step can be judged:** the number of steps under "Steps" plus those under "Also check" equals the number of
+  "You should see:" lines, counted by the fixed phrase.
 
 The same session wrote and checked the text; that is a limit, not a second reading. Say so in the report.
 
@@ -83,7 +97,8 @@ The same session wrote and checked the text; that is a limit, not a second readi
 3. **For the developer to look at once on screen before handing the guide out:** every button, menu item, column or
    window this job added or made visible (mistake log [16]) — the code says it is there; nobody has seen it.
 4. Changes the tester cannot observe, and which "Also check" steps stand in for them.
-5. Words you asked about, or still need the developer to confirm.
+5. Words you asked about, or still need the developer to confirm; and every thing the guide describes instead of
+   naming, with why no name was found.
 6. The results of step 4, as counts.
 
 ## Do not

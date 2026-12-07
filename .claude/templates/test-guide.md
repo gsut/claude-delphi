@@ -29,7 +29,7 @@ What the program does differently now, as the user sees it. No routine, table, f
 
 One action per step. After each action, what you should see — and what you would have seen before the fix.
 
-1. Open **Menu > Submenu > Item**.
+1. Open **Menu** > **Submenu** > **Item**.
    You should see: ...
    Before the fix: ...
 2. ...
@@ -39,6 +39,7 @@ One action per step. After each action, what you should see — and what you wou
 Things next to the change that must still work as before, each as one action and what you should see.
 
 1. ...
+   You should see: ...
 
 ### If something is different
 

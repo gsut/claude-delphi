@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.5.3 — 07.12.2026
 
 - `/test-guide` (new skill) and `.claude/templates/test-guide.md`: after a fix, writes `<id>-test.md` next to the plan
   file — test steps for someone who uses the program but does not read code (one action per step, what to see, what
@@ -9,6 +9,11 @@
   words, every bold name has evidence, every step has a result to see). No reader agent yet: to be designed from the
   mistakes real use shows. `/close-out` gets a last step that asks once whether to write the guide; it is written only
   on a clear yes, and not offered for a job that changed nothing a user sees.
+  From porting to a real project and the first guide written there: evidence for a name can be the code line that sets
+  the caption; text built at run time and buttons without text are described, not named, and listed in the report (4
+  of 15 in the first guide); every name of a path is bold on its own and "Also check" steps are counted too, so the
+  counts can match; one fixed "You should see:" phrase; the class-name pattern no longer hits abbreviations in
+  capitals; the project's `CLAUDE.md` may name another format (HTML for pasting into a ticket system).
 
 - `examples/settings.json`: `"onFailure": "block"` on the `command_guard.py` hook. A hook that cannot start let the
   command through: measured in Claude Code 2.1.337 with `python` replaced by a program that does not exist — without the
@@ -30,6 +35,9 @@
   session" was assumed, the data-access library kept a second one, and the maintenance step terminated it.
 - Mistake log [1] (and the Turkish copy): before claiming two events coincided, read both timestamps and write them side
   by side. From a real case: a slowdown was blamed on a build that had finished 40 minutes earlier.
+- Mistake log [11] (and the Turkish copy): search the DFM for a component's bindings by the object's name, not by one
+  property name. From a real case: a popup menu was looked up as `PopupMenu` only and was also a toolbar button's
+  `DropDownMenu`; the new code depended on which component opened the menu.
 - Mistake log [15] (and the Turkish copy): when work moves to a different moment, look for assignments that change the
   globals / fields it reads between the two moments. From a real case: picking a themed image moved from "apply theme"
   to "on resize" and read a theme flag that a shortcut flips without applying the theme.

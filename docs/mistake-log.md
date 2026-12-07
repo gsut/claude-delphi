@@ -116,7 +116,9 @@ the old call did.**
 (2) field accesses in the same routine after a call that changes position; (3) DFM bindings (`DataSource` /
 `MasterSource` / `DataSet`); (4) places carrying the name as a string (`FindComponent`, templates, `FieldByName('…')`).
 *Check:* confirm the count with a second method (`tools/pas_callers.py`, another pattern or `/review`). After every change to a DFM `DataSource`,
-run `tools/dfm_field_check.py`.
+run `tools/dfm_field_check.py`. Before saying what a component (a menu, a data source) is bound to, search the DFM by
+the object's name, not by a property name (`grep -n "= <Name>$" <form>.dfm`: `PopupMenu`, `DropDownMenu`, `DataSource` …
+all show up); every binding found goes into the plan.
 
 **[12] In a "when did it break" range, look at your own changes first.**
 *Check:* list all of your own changes in the range with files and dates (`git log --author`), then other people's; first

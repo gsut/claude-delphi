@@ -204,8 +204,12 @@ Whatever the database, give Claude a **read-only user** and list the users with 
 - `/test-guide` writes test steps for someone who does not read code, but nobody runs the program: the steps are derived
   from the code and the DFMs and have not been seen on screen. The session that writes the screen names also checks
   them (there is no independent reading), so a menu built in code or a caption changed at run time can be wrong, and
-  its `grep` check only catches words that look like identifiers. Look once at every new button or menu the job added
-  before handing the guide out. `/close-out` asks before writing one; it is written only on a clear yes.
+  its `grep` check only catches words that look like identifiers. Text built at run time (tree nodes, list rows) and
+  buttons without text have no name in the sources: the guide describes them and the report lists them for you to
+  name. Look once at every new button or menu the job added before handing the guide out. `/close-out` asks before
+  writing one; it is written only on a clear yes. The guide is Markdown next to the plan file; if you paste it into a
+  ticket system that shows Markdown marks as plain characters, say in your `CLAUDE.md` that the guide is written as
+  HTML (and where), and keep an HTML copy of the template.
 - The skills are instructions. Round limits, "no file changes during the audit", what the agents are told and the
   numbers in the review log depend on the model following them. `closeout_check.py` checks that the review log is well
   formed and has a close-out row dated today (a job closed after midnight needs a new row), and that the build log is

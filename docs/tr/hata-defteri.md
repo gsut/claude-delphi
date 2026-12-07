@@ -117,7 +117,9 @@ eski çağrının yaptığı her işi oku.**
 (2) konum değiştiren çağrıdan sonra aynı yordamdaki alan erişimleri; (3) DFM bağları (`DataSource` / `MasterSource` /
 `DataSet`); (4) adı dizge olarak taşıyan yerler (`FindComponent`, şablon, `FieldByName('…')`).
 *Kontrol:* sayı ikinci bir yöntemle (`tools/pas_callers.py`, farklı desen ya da `/review`) doğrulanır. DFM'de `DataSource` değiştiren her turdan
-sonra `tools/dfm_field_check.py` çalıştırılır.
+sonra `tools/dfm_field_check.py` çalıştırılır. Bir bileşenin (menü, veri kaynağı) nelere bağlı olduğu söylenmeden önce
+DFM'de özellik adıyla değil nesne adıyla aranır (`grep -n "= <Ad>$" <form>.dfm`: `PopupMenu`, `DropDownMenu`,
+`DataSource` … hepsi çıkar); çıkan her bağ plana yazılır.
 
 **[12] "Ne zaman bozuldu" aralığında önce kendi değişikliklerin.**
 *Kontrol:* aralıktaki bütün kendi değişikliklerin dosya ve tarihleriyle listelenir (`git log --author`), sonra

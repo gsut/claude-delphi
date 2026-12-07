@@ -204,8 +204,12 @@ Veritabanı hangisi olursa olsun Claude'a **salt okunur bir kullanıcı** verin,
 - `/test-guide` kod okumayan biri için test adımları yazar, ama programı kimse çalıştırmaz: adımlar koddan ve DFM'lerden
   türetilir, ekranda görülmemiştir. Ekran adlarını yazan oturum kendisi denetler (bağımsız bir okuma yok); kodla kurulan
   bir menü ya da çalışma zamanında değişen bir başlık yanlış olabilir, `grep` denetimi de yalnız tanımlayıcıya benzeyen
-  sözcükleri yakalar. Yönergeyi dağıtmadan önce işin eklediği her yeni düğmeye ya da menüye bir kez ekranda bakın.
-  `/close-out` yazmadan önce sorar; yalnız açık bir "evet" ile yazılır.
+  sözcükleri yakalar. Çalışma zamanında kurulan metinlerin (ağaç düğümleri, liste satırları) ve yazısı olmayan
+  düğmelerin kaynakta adı yoktur: yönerge bunları tarif eder, rapor da adlandırmanız için listeler. Yönergeyi dağıtmadan
+  önce işin eklediği her yeni düğmeye ya da menüye bir kez ekranda bakın. `/close-out` yazmadan önce sorar; yalnız açık
+  bir "evet" ile yazılır. Yönerge plan dosyasının yanında Markdown'dır; Markdown işaretlerini düz karakter gösteren bir
+  talep sistemine yapıştıracaksanız `CLAUDE.md` dosyanıza yönergenin HTML yazılacağını (ve nereye) yazın, şablonun da
+  HTML bir kopyasını tutun.
 - Skill'ler talimattır. Tur sınırları, "denetim sürerken dosya değişmez", ajanlara söylenenler ve inceleme kaydındaki
   sayılar modelin onlara uymasına bağlıdır. `closeout_check.py` inceleme kaydının biçimini ve bugün tarihli bir kapanış
   satırını (gece yarısından sonra kapanan iş yeni satır ister), derleme günlüğünün kaynaklardan yeni olduğunu denetler —
