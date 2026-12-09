@@ -116,7 +116,8 @@ the old call did.**
 (2) field accesses in the same routine after a call that changes position; (3) DFM bindings (`DataSource` /
 `MasterSource` / `DataSet`); (4) places carrying the name as a string (`FindComponent`, templates, `FieldByName('…')`).
 *Check:* confirm the count with a second method (`tools/pas_callers.py`, another pattern or `/review`). After every change to a DFM `DataSource`,
-run `tools/dfm_field_check.py`. Before saying what a component (a menu, a data source) is bound to, search the DFM by
+run `tools/dfm_field_check.py`. When a `Locate` / query is changed to read a different row, list **every** field read
+from that row (the routine's return value included) and compare its value in the old and the new row in the data. Before saying what a component (a menu, a data source) is bound to, search the DFM by
 the object's name, not by a property name (`grep -n "= <Name>$" <form>.dfm`: `PopupMenu`, `DropDownMenu`, `DataSource` …
 all show up); every binding found goes into the plan.
 
@@ -174,7 +175,9 @@ anonymous method cannot capture a nested routine, a `var` / `out` parameter or `
 - The hooks refuse / report: inline Python, `sed -i` on protected files, new bare LFs, a file saved with the wrong encoding.
 - Pascal / DFM files are changed with `tools/pas_edit.py`: it keeps the code page and CRLF, refuses an anchor that does
   not occur exactly once, can limit the search to one routine (copies of a routine carry the same anchor) and, with
-  `additions_only`, refuses a change that would remove or alter an existing line.
+  `additions_only`, refuses a change that would remove or alter an existing line. An anchor that ends with a line break
+  matches only at the start of a line: an anchor that starts mid-line must not end with `\n` (the first thing to check
+  when it refuses with "occurs 0 times").
 - *Manual check:* before rewriting a file the developer has fixed on disk, read the on-disk version. After the edit,
   `git diff --ignore-cr-at-eol -- <file>` shows only the intended lines; the written text is verified with `grep`.
 

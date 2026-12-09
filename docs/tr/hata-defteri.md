@@ -117,7 +117,9 @@ eski çağrının yaptığı her işi oku.**
 (2) konum değiştiren çağrıdan sonra aynı yordamdaki alan erişimleri; (3) DFM bağları (`DataSource` / `MasterSource` /
 `DataSet`); (4) adı dizge olarak taşıyan yerler (`FindComponent`, şablon, `FieldByName('…')`).
 *Kontrol:* sayı ikinci bir yöntemle (`tools/pas_callers.py`, farklı desen ya da `/review`) doğrulanır. DFM'de `DataSource` değiştiren her turdan
-sonra `tools/dfm_field_check.py` çalıştırılır. Bir bileşenin (menü, veri kaynağı) nelere bağlı olduğu söylenmeden önce
+sonra `tools/dfm_field_check.py` çalıştırılır. Bir `Locate` / sorgu başka bir satırı okuyacak biçimde değişiyorsa o
+satırdan okunan **her** alan (yordamın dönüş değeri dahil) listelenir ve eski ile yeni satırdaki değeri veride
+karşılaştırılır. Bir bileşenin (menü, veri kaynağı) nelere bağlı olduğu söylenmeden önce
 DFM'de özellik adıyla değil nesne adıyla aranır (`grep -n "= <Ad>$" <form>.dfm`: `PopupMenu`, `DropDownMenu`,
 `DataSource` … hepsi çıkar); çıkan her bağ plana yazılır.
 
@@ -172,7 +174,8 @@ metot iç içe yordamı, `var` / `out` parametreyi ve `Result`'ı yakalayamaz (E
 - Hook reddeder / bildirir: gömülü Python, korunan dosyada `sed -i`, yeni tek LF, yanlış kodlamayla kaydedilmiş dosya.
 - Pascal / DFM dosyaları `tools/pas_edit.py` ile değişir: kod sayfasını ve CRLF'i korur, tam bir kez geçmeyen çapayı
   reddeder, aramayı tek bir yordamla sınırlayabilir (kopya yordamlar aynı çapayı taşır) ve `additions_only` ile var olan bir
-  satırı silecek ya da değiştirecek düzenlemeyi reddeder.
+  satırı silecek ya da değiştirecek düzenlemeyi reddeder. Satır sonuyla biten çapa yalnız satır başından eşleşir: satır
+  ortasından başlayan çapanın sonuna `\n` konmaz ("occurs 0 times" reddinde ilk bakılacak yer).
 - *Elle kontrol:* geliştiricinin diskte düzelttiği dosya yeniden yazılmadan önce diskteki sürümü okunur. Düzenlemeden sonra
   `git diff --ignore-cr-at-eol -- <dosya>` yalnız istenen satırları gösterir; yazılan metin `grep` ile doğrulanır.
 

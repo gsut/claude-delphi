@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Mistake log [18] (and Turkish copy): a `pas_edit.py` anchor that ends with a line break matches only at the start of
+  a line; an anchor that starts mid-line must not end with `\n`. From real use: the refusal ("occurs 0 times") had been
+  misread as a problem with non-ASCII anchors.
+- Mistake log [11] (and Turkish copy): when a `Locate` / query is changed to read a different row, every field read from
+  that row (the return value included) is compared between the old and the new row. From real use: a template lookup was
+  redirected to a new row whose title field held a placeholder; the close-out audit found it.
+
 ## v0.5.3 — 07.12.2026
 
 - `/test-guide` (new skill) and `.claude/templates/test-guide.md`: after a fix, writes `<id>-test.md` next to the plan
