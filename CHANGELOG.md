@@ -2,12 +2,22 @@
 
 ## Unreleased
 
+- Mistake log [8] (and Turkish copy): a test step or plan sentence that expects a click / mouse behaviour reads the
+  object's `On…` binding and event body; coordinate comparisons show both sides in the same parent's coordinates. From
+  real use: a test step expected a click on a label with no event, a plan sentence trusted a `PtInRect` that mixed panel
+  and form coordinates.
+- Mistake log [10] (and Turkish copy): when a function's behaviour changes, the stale-comment count opens every call
+  line and the lines above the declaration. From real use: two of four stale comments were fixed, the close-out audit
+  found the other two.
 - Mistake log [18] (and Turkish copy): a `pas_edit.py` anchor that ends with a line break matches only at the start of
   a line; an anchor that starts mid-line must not end with `\n`. From real use: the refusal ("occurs 0 times") had been
   misread as a problem with non-ASCII anchors.
 - Mistake log [11] (and Turkish copy): when a `Locate` / query is changed to read a different row, every field read from
   that row (the return value included) is compared between the old and the new row. From real use: a template lookup was
   redirected to a new row whose title field held a placeholder; the close-out audit found it.
+- Mistake log [15] (and Turkish copy): a call to a new routine that reads a dataset field goes after the line where the
+  event handler opens / positions that dataset; a closed dataset's field reads as False / 0 without an error. From real
+  use: a column title was chosen from a flag read before the dataset was opened, so one screen showed the wrong title.
 
 ## v0.5.3 — 07.12.2026
 

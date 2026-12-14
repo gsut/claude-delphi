@@ -83,6 +83,9 @@ each finding "already documented / new".
 similar name. Search run-time `Caption :=` / `Visible :=` assignments. When writing test steps, read the object's parent
 chain in the DFM (form → tab → panel), its `Caption` **and** its `Visible`. If a sibling covers the same area (two
 `alClient` controls, same position), show in code which one is hidden on that path: the one later in the DFM is drawn on top.
+If a test step or plan sentence expects a click or mouse behaviour, read the object's `On…` binding in the DFM and the event
+body; for a condition that compares coordinates (`PtInRect`, `ScreenToClient`), show that both sides are in the same
+parent's coordinates.
 
 **[9] Before asking for a test, build a reachability table; show that the branch really runs on the test record.**
 *Check:* for every button / menu that calls the changed routine, read the `Visible` / `Enabled` assignments; state the
@@ -100,6 +103,8 @@ neighbouring screen's protection apply the same rule?
 - Before stating how many copies a pattern has, search the whole source. Before calling something "dead", show which body
   the call line is in by matching `begin`/`end`: in Pascal, nested routines can start at column 0. `tools/pas_callers.py`
   does this and lists code references, other `{$IF}` branches, DFM bindings, name strings and comments separately.
+  When a function's behaviour changes and you count the comments it made stale, open every call line of the function and
+  the lines **above its declaration**, and read the comment above each one.
 - Before a bulk fix, show the path that reaches each copy (DFM event binding or call); the reachability list is the input
   of the edit script. Copies with no path are listed as dead and reported, not fixed.
 
@@ -146,7 +151,10 @@ that measurement becomes the first test step.
 *Check:* verify, in code order, who reads the field being fixed and whether that read happens before or after the fix.
 When a piece of work moves to a different moment (say from "theme is applied" to "window is resized"), search for
 assignments that change each global / field it reads between the two moments (`grep -n "<Name> *:="`); if there is one,
-the value is stored at the old moment and read from there.
+the value is stored at the old moment and read from there. When a new routine that reads a dataset field is called
+from an event handler, find the line in that handler where the dataset is opened / positioned
+(`grep -n "<DataSet>\.\(Open\|Locate\)"`) and put the call after it (a field of a closed dataset raises no error: it reads
+as False / 0).
 
 ### Delphi and component behaviour
 

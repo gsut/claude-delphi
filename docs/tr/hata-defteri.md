@@ -85,6 +85,8 @@ vardı / yeni" diye ayrılır.
 form var mı bakılır. Çalışma anındaki `Caption :=` / `Visible :=` atamaları aranır. Test adımı yazarken nesnenin DFM'deki
 üst zinciri (form → sekme → panel), `Caption`'ı **ve** `Visible`'ı okunur. Aynı yeri kaplayan bir kardeş varsa (iki `alClient`,
 aynı konum) o yolda hangisinin gizlendiği kodda gösterilir: DFM'de sonra gelen üstte çizilir.
+Test adımı ya da plan cümlesi bir tıklama / fare davranışı bekliyorsa nesnenin DFM'deki `On…` bağı ve olay gövdesi okunur;
+koordinat karşılaştıran koşulda (`PtInRect`, `ScreenToClient`) iki tarafın aynı ebeveynin koordinatında olduğu gösterilir.
 
 **[9] Test istemeden önce erişilebilirlik tablosu; test kaydında dalın gerçekten çalıştığını göster.**
 *Kontrol:* değişen yordamın çağrıldığı her düğme / menü için `Visible` / `Enabled` atamaları okunur; koşul bayraklarının
@@ -101,6 +103,8 @@ korumalı modları için bir satır eklenir: o yolda ne olur, komşu ekranın ko
 - Bir kalıbın kopya sayısı söylenmeden önce bütün kaynakta desenle aranır. "Ölü" demeden önce çağrı satırının hangi
   gövdede olduğu `begin`/`end` eşleşmesiyle gösterilir: Pascal'da iç yordamlar sütun 0'dan yazılabiliyor. `tools/pas_callers.py`
   bunu yapar; kod geçişlerini, öbür `{$IF}` dallarını, DFM bağlarını, ad dizgelerini ve yorumları ayrı listeler.
+  Bir işlevin davranışı değişince eskiyen yorumlar sayılırken işlev adının bütün çağrı satırları ve **bildiriminin üstü**
+  açılır, her birinin üstündeki yorum okunur.
 - Toplu düzeltmeden önce her kopyaya ulaşan yol (DFM olay bağı ya da çağrı) gösterilir; erişim listesi düzenleme betiğinin
   girdisidir. Yolu olmayan kopyalar "ölü" diye ayrı listelenir ve bildirilir, düzeltilmez.
 
@@ -147,6 +151,9 @@ koşulun doğruluğunu taşıyan varsayım ("istemci tek oturum açar") koddan �
 *Kontrol:* düzeltilecek alanı kimin okuduğu ve okumanın düzeltmeden önce mi sonra mı olduğu kod sırasıyla doğrulanır.
 Bir iş başka bir ana taşınırken (ör. tema uygulanırken yapılan iş pencere boyutlanırken yapılacaksa) okuduğu her global /
 alan için iki an arasında onu değiştiren atama aranır (`grep -n "<Ad> *:="`); varsa değer eski anda saklanıp oradan okunur.
+Veri kümesi alanı okuyan yeni bir yordam bir olay işleyiciden çağrılırken o kümenin işleyicide açıldığı / konumlandığı
+satır aranır (`grep -n "<Küme>\.\(Open\|Locate\)"`); çağrı o satırdan sonraya konur (kapalı kümede alan hata vermez,
+False / 0 okunur).
 
 ### Delphi ve bileşen davranışı
 
