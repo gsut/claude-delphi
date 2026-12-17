@@ -52,6 +52,11 @@ log, event log) and write them side by side.
 for assignments that rewrite the field. Find out when the row was written: PostgreSQL — the row's `xmin` (rows written by
 the same transaction share it; compare with rows of known date); SQL Server — a `rowversion` column, if the table has one;
 MySQL / MariaDB and Firebird — no general equivalent: a "modified at" column, a trigger or the binary log / trace.
+Before a change (repair script, stored procedure) deletes rows because "no screen shows them", search the screens that
+show the table for paths that create the missing link on their own (`OnNewRecord`, "insert if missing" blocks:
+`grep -rn "<Dataset>\.\(Append\|Insert\)"`); if the row becomes visible once the link exists, add the link instead of
+deleting. Try the deletion on a file brought from a customer: mark the rows to be deleted by id beforehand and compare
+after the run.
 
 **[3] Old–new comparisons are made only with exes built from the same source and run the same way.**
 *Check:* before taking a baseline, ask which exe it is and compare its build time with the last commit. Before changing
@@ -64,13 +69,17 @@ is marked "explained from code, not verified in data".
 
 **[5] Verify "none" and "this many" results.**
 *Check:* before reporting absence, repeat the search case-insensitively and search, with the same method, for a name known
-to exist (if the positive control is also 0, the method is broken). Before reporting a number, check for duplicate lines
+to exist (if the positive control is also 0, the method is broken). A search output that supports "none" or "only these" must not
+be cut by `head` (run `| wc -l` first; if it is over the limit, narrow the search and read all of it). Before reporting a number, check for duplicate lines
 (`sort | uniq -d` must print nothing); when counting code, filter out comment lines and open three results by hand.
+In a query that counts how many rows a stored procedure will touch, copy the conditions from the procedure body, including
+the filters of its earlier steps (temporary tables, status columns), and write next to the query which step it mirrors.
 
 **[6] A claim in a sub-agent's report is not presented to the developer as fact until you have verified it yourself.**
 The report is another model's output: wrong things arrive with the same confidence.
 *Check:* for every "the code does X" sentence carried from the report to the developer, open the file:line yourself (is the
-call in a comment, what does the file on disk say); an unverified claim is marked "reported by the review, not verified by me".
+call in a comment, what does the file on disk say; for "X is hidden / called" also the condition that runs it: which
+branch, which flag); an unverified claim is marked "reported by the review, not verified by me".
 
 **[7] Analysis does not start without searching our own documents.**
 *Check:* `grep -rn -i "<name>" docs/*.md` with the relevant unit / routine / table names; read the documents found and mark
@@ -85,7 +94,8 @@ chain in the DFM (form → tab → panel), its `Caption` **and** its `Visible`. 
 `alClient` controls, same position), show in code which one is hidden on that path: the one later in the DFM is drawn on top.
 If a test step or plan sentence expects a click or mouse behaviour, read the object's `On…` binding in the DFM and the event
 body; for a condition that compares coordinates (`PtInRect`, `ScreenToClient`), show that both sides are in the same
-parent's coordinates.
+parent's coordinates. Clicking a radio button that is already checked, or a node that is already selected, fires no event:
+the step first moves to another option.
 
 **[9] Before asking for a test, build a reachability table; show that the branch really runs on the test record.**
 *Check:* for every button / menu that calls the changed routine, read the `Visible` / `Enabled` assignments; state the
@@ -135,7 +145,8 @@ count the behaviour's counter in the logs day by day.
 **[13] Do not guess the team's vocabulary or business rules.**
 *Check:* if you are not sure what a field / state used in a decision means, ask; do not derive business rules by looking
 at data. Before writing a decision question, list who reads the field and what the old code does today; ask only if the
-old behaviour cannot be kept.
+old behaviour cannot be kept. When the plan lists a deviation from the request, the delivery report says which note has to
+go on **that** ticket, so the tester does not judge the work by the old text.
 
 ### Data and where the fix goes
 
@@ -145,7 +156,10 @@ old behaviour cannot be kept.
 filled") is also enforced in code (`LIMIT 1`, a constraint, a condition). An unmeasured assumption in the plan's
 Assumptions section that a deleting / terminating / writing condition depends on ("a client opens one session") is
 measured before the code; if the measurement is postponed, the plan says "not measured, this condition depends on it" and
-that measurement becomes the first test step.
+that measurement becomes the first test step. A data-fix script that writes to more than one table lists each target
+table's triggers first (`pg_trigger`, `pg_get_triggerdef`); if a trigger writes to another target, order the statements
+and their conditions around it (a condition also accepts the half-fixed state), and end the script with one query that
+shows all targets together.
 
 **[15] Fix the source of a derived column BEFORE the derivation runs.**
 *Check:* verify, in code order, who reads the field being fixed and whether that read happens before or after the fix.
@@ -161,12 +175,16 @@ as False / 0).
 **[16] Innocent-looking reads, copies, locks and temporary changes in VCL / components have side effects.**
 *Check:*
 - Temporarily changed state (`Filtered`, `Enabled`, a global): save the previous value and restore it in `try … finally`
-  (to the state it was found in, not to its default).
+  (to the state it was found in, not to its default). List every property and dataset the routine changes: switching
+  `Filtered` off leaves the `Filter` text, and the next `Filtered := True` applies it.
 - `Edit` on an empty dataset calls `Insert` (`Data.DB` `TDataSet.Edit`); code that "only edits" can add a row.
 - Before adding a lock (`BeginUpdate`, `DisableControls`), search the component source for the conditions it is used under.
 - A cell lock given in a grid's `OnGetCellParams` (`Params.ReadOnly`) must also be given when `EditMode = True`: EhLib asks
   for edit permission exactly that way (`TAxisBarEh.CanModify`). `if EditMode then Exit` is only for colour and text. Add
   "double-click a locked cell and try to type" to the test steps.
+- When a cell's background colour is turned into a font colour, check at every place whether the cell has text at all
+  (a field-less marker column has none; under a custom-drawn theme a checkbox or key-list column may have none either) and whether a later assignment in the same event overrides the font colour; search
+  both forms together (`Params.Background`, `Canvas.Brush.Color`).
 - When you clear or change a component property, or wire an event, check in the component source whether the part's
   visibility depends on that property (an EhLib column's `EditButton` without an explicit `Visible` is shown only if the
   column has a drop-down form, `DefaultVisible`). A button you wired goes into the test instructions only after you saw

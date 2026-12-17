@@ -53,7 +53,10 @@ geldi" demeden önce iki olayın saati (dosya zamanı, log, olay günlüğü) ok
 saklı yordamlar, tetikleyiciler). Değeri okuyan ekranın açılış yolunda alanı yeniden yazan atama aranır. Satırın ne zaman
 yazıldığı: PostgreSQL — satırın `xmin`'i (aynı işlemle yazılan satırlarda ortak; tarihi bilinen satırlarla karşılaştırılır);
 SQL Server — tabloda varsa `rowversion` kolonu; MySQL / MariaDB ve Firebird — genel karşılık yok: değişiklik zamanı kolonu,
-tetikleyici ya da binary log / trace.
+tetikleyici ya da binary log / trace. Bir satırı "ekranda görünmüyor" diye silen değişiklikten (onarım betiği, saklı yordam)
+önce o tabloyu gösteren ekranlarda eksik bağı kendiliğinden kuran yollar aranır (`OnNewRecord`, "yoksa ekle" blokları:
+`grep -rn "<Küme>\.\(Append\|Insert\)"`); bağ kurulunca satır görünüyorsa silme yerine eksik bağ eklenir. Silme, müşteriden
+getirilmiş bir dosyada silinecek satırlar kimlikleriyle önceden işaretlenip çalıştırmadan sonra karşılaştırılarak denenir.
 
 **[3] Eski–yeni karşılaştırması yalnız aynı kaynaktan derlenmiş ve aynı biçimde çalıştırılmış exe ile yapılır.**
 *Kontrol:* taban almadan önce hangi exe olduğu sorulur, derleme tarihi son commit'le karşılaştırılır. "Eski vermiyor / yeni
@@ -66,13 +69,17 @@ doğrulanmadı" diye işaretlenir.
 
 **[5] "Yok" ve "şu kadar" sonucunu doğrula.**
 *Kontrol:* yokluk bildirilmeden önce arama harf duyarsız tekrarlanır ve aynı yöntemle var olduğu bilinen bir ad aranır
-(pozitif de 0 ise yöntem bozuktur). Bir sayı raporlanmadan önce yinelenen satır olup olmadığına bakılır (`sort | uniq -d` boş dönmeli); kod
+(pozitif de 0 ise yöntem bozuktur). "Yok" ya da "yalnız şunlar" diyen arama çıktısı `head` ile kesilmiş olmamalı (önce
+`| wc -l`; sınırı geçiyorsa arama daraltılıp tamamı okunur). Bir sayı raporlanmadan önce yinelenen satır olup olmadığına bakılır (`sort | uniq -d` boş dönmeli); kod
 sayımında yorum satırları ayıklanır ve sonuçtan üç satır elle açılır.
+Bir saklı yordamın kaç satıra dokunacağını sayan sorguda koşullar yordamın gövdesinden, önceki adımların süzgeçleri (geçici
+tablo, durum kolonu) dahil kopyalanır; sorgunun yanına karşılık geldiği adım yazılır.
 
 **[6] Bir incelemenin (alt ajan) raporundaki iddia, kendi gözünle doğrulanmadan geliştiriciye olgu olarak sunulmaz.**
 Rapor bir başka modelin çıktısıdır: yanlış da aynı güvenle gelir.
 *Kontrol:* rapordan geliştiriciye taşınan her "kod şunu yapıyor" cümlesi için dosya:satır kendin açılır (çağrı yorumda mı,
-dosyanın diskteki hâli ne); doğrulanmayan iddia "incelemenin bildirdiği, doğrulamadım" diye işaretlenir.
+dosyanın diskteki hâli ne; "X gizleniyor / çağrılıyor" iddiasında onu çalıştıran koşul da: hangi dal, hangi bayrak);
+doğrulanmayan iddia "incelemenin bildirdiği, doğrulamadım" diye işaretlenir.
 
 **[7] Analize kendi belgelerimizi aramadan başlanmaz.**
 *Kontrol:* ilgili birim / yordam / tablo adlarıyla `grep -rn -i "<ad>" docs/*.md`; çıkan belge okunur, bulgu "belgede
@@ -87,6 +94,7 @@ form var mı bakılır. Çalışma anındaki `Caption :=` / `Visible :=` atamala
 aynı konum) o yolda hangisinin gizlendiği kodda gösterilir: DFM'de sonra gelen üstte çizilir.
 Test adımı ya da plan cümlesi bir tıklama / fare davranışı bekliyorsa nesnenin DFM'deki `On…` bağı ve olay gövdesi okunur;
 koordinat karşılaştıran koşulda (`PtInRect`, `ScreenToClient`) iki tarafın aynı ebeveynin koordinatında olduğu gösterilir.
+Zaten işaretli radyo düğmesine ya da seçili düğüme tıklamak olay üretmez: adım önce başka seçeneğe geçirir.
 
 **[9] Test istemeden önce erişilebilirlik tablosu; test kaydında dalın gerçekten çalıştığını göster.**
 *Kontrol:* değişen yordamın çağrıldığı her düğme / menü için `Visible` / `Enabled` atamaları okunur; koşul bayraklarının
@@ -136,7 +144,8 @@ başkalarınınki; önce logda o davranışın sayacı gün gün sayılır.
 **[13] Takımın sözlüğünü ve iş kuralını tahmin etme.**
 *Kontrol:* kararda kullanılacak bir alanın / durumun anlamından emin değilsen sorarsın; veriye bakarak iş kuralı
 çıkarmazsın. Karar sorusu yazmadan önce alanın okuyanları ve eski kodun bugün ne yaptığı listelenir; soru yalnız eski
-davranış korunamıyorsa sorulur.
+davranış korunamıyorsa sorulur. Planda talepten sapma yazılıysa teslim raporunda **o bilete** hangi notun düşülmesi gerektiği
+yazılır; yoksa testçi işi eski metne göre değerlendirir.
 
 ### Veri ve düzeltmenin yeri
 
@@ -145,7 +154,10 @@ davranış korunamıyorsa sorulur.
 (tıklamaya değil gerçek farka bağlanır). Yorum satırına giren varsayım ("tablo tekil", "alan dolu") aynı anda kodda da
 garantiye alınır (`LIMIT 1`, kısıt, koşul). Planın Varsayımlar bölümünde ölçülmemiş duran ve silen / kesen / yazan bir
 koşulun doğruluğunu taşıyan varsayım ("istemci tek oturum açar") koddan önce ölçülür; ölçüm ertelenirse plana "ölçülmedi,
-şu koşul buna dayanıyor" yazılır ve ilk test adımı o ölçüm olur.
+şu koşul buna dayanıyor" yazılır ve ilk test adımı o ölçüm olur. Birden fazla tabloya yazan veri düzeltme betiğinde önce her
+hedef tablonun tetikleyicileri listelenir (`pg_trigger`, `pg_get_triggerdef`); tetikleyici öbür hedefe yazıyorsa cümlelerin
+sırası ve koşulları ona göre kurulur (koşul yarım düzelmiş hâli de kabul eder), betik bütün hedefleri birlikte gösteren bir
+sorguyla biter.
 
 **[15] Türetilmiş kolonu besleyen kaynak türetme çağrısından ÖNCE düzeltilir.**
 *Kontrol:* düzeltilecek alanı kimin okuduğu ve okumanın düzeltmeden önce mi sonra mı olduğu kod sırasıyla doğrulanır.
@@ -160,13 +172,16 @@ False / 0 okunur).
 **[16] VCL / bileşende masum görünen okuma, kopyalama, kilit ve geçici değişiklik yan etki taşır.**
 *Kontrol:*
 - Geçici değiştirilen durum (`Filtered`, `Enabled`, global): önceki değer saklanıp `try … finally` ile geri yüklenir
-  (varsayılan hâline değil, bulunduğu hâline).
+  (varsayılan hâline değil, bulunduğu hâline). Yordamın değiştirdiği bütün özellikler ve kümeler listelenir: `Filtered`
+  kapansa da `Filter` metni kalır, sonraki `Filtered := True` onu uygular.
 - Boş bir veri kümesinde `Edit` çağrısı `Insert` yapar (`Data.DB` `TDataSet.Edit`); "yalnız düzenliyorum" sanılan kod satır
   ekleyebilir.
 - Kilit (`BeginUpdate`, `DisableControls`) eklemeden önce bileşen kaynağında hangi koşullarda kullanıldığı aranır.
 - Izgaranın `OnGetCellParams`'ında verilen hücre kilidi (`Params.ReadOnly`) `EditMode = True` çağrısında da verilir: EhLib
   düzenleme iznini tam öyle soruyor (`TAxisBarEh.CanModify`). `if EditMode then Exit` yalnız renk ve metin için. Test
   adımına "kilitli hücreye çift tıkla, yazmayı dene" girer.
+- Hücrenin zemin rengi yazı rengine çevrilirken her yerde hücrenin metni var mı (alansız işaret sütununda yoktur; programın kendi çizdiği temada onay kutusu ya da eşleme listeli sütunda da olmayabilir) ve aynı
+  olayda sonra yazı rengini ezen atama var mı okunur; iki kalıp birlikte aranır (`Params.Background`, `Canvas.Brush.Color`).
 - Bir bileşen özelliğini silerken / değiştirirken ya da bir olay bağlarken, parçanın görünürlüğünün o özelliğe bağlı olup
   olmadığına bileşen kaynağından bakılır (EhLib sütununun `Visible`'ı açıkça verilmemiş `EditButton`'ı yalnız sütunun
   açılır formu varsa görünür, `DefaultVisible`). Bağlanan bir düğme, ekranda görülmeden test talimatına girmez.

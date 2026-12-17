@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+- Mistake log: the "verify a subagent's claim yourself" check (and Turkish copy) now also asks for the condition that
+  runs a "hidden / called" line. From real use: a review said "the other controls are hidden" and the hiding ran only
+  in one branch; anchoring the remaining controls made them overlap in the other branch. The close-out auditor caught it.
+
+- Mistake log [16] (and Turkish copy): turning a cell background into a font colour needs a check for cells without text
+  and for later font assignments in the same event. From real use: a marker column lost its meaning and several warnings
+  were overridden by a following colour line; the close-out auditor caught it.
+- Mistake log [5] (and Turkish copy): a search output that supports "none" or "only these readers" must not be cut by
+  `head`. From real use: a truncated `grep | head` hid the readers of a flag in another unit, and the plan wrongly called
+  them absent; the close-out auditor caught it.
+- Mistake log [13] (and Turkish copy): a deviation from the request is named in the delivery report together with the
+  note that has to go on that ticket. From real use: a tester sent a ticket back because the agreed deviation was not on it.
+- Mistake log [16] (and Turkish copy): when restoring temporarily changed state, list every property and dataset the
+  routine changes (the `Filter` text as well as `Filtered`). From real use: a report left a filter text behind that the
+  next screen switched on again.
+- Mistake log [5] (and Turkish copy): a query that counts the rows a stored procedure will touch copies the conditions
+  from the procedure body, earlier steps included. From real use: an approximated query reported 32 affected records, the
+  real condition gave 1; the close-out audit found it.
+- Mistake log [8] (and Turkish copy): clicking an already checked radio button or selected node fires no event, so a test
+  step first moves to another option. From real use: a test step could not reproduce the bug it was written for.
+- Mistake log [14] (and Turkish copy): a data-fix script writing to several tables lists their triggers first and orders
+  statements / conditions around a trigger that writes to another target; it ends with one query showing all targets.
+  From real use: a trigger copied the first table's fix into the second, so the second statement's condition matched 0 rows
+  and the record was left half-fixed.
+- Mistake log [2] (and Turkish copy): before deleting rows because "no screen shows them", search for paths that
+  create the missing link on their own; add the link instead of deleting, and try the deletion on a customer file with
+  the rows marked by id beforehand. From real use: a cleanup in a stored procedure deleted rows a screen made visible by
+  creating a default parent row on demand.
 - Mistake log [8] (and Turkish copy): a test step or plan sentence that expects a click / mouse behaviour reads the
   object's `On…` binding and event body; coordinate comparisons show both sides in the same parent's coordinates. From
   real use: a test step expected a click on a label with no event, a plan sentence trusted a `PtInRect` that mixed panel
