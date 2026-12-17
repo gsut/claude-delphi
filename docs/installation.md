@@ -55,8 +55,9 @@ All paths below are relative to the project root (the folder of your `.dpr`, whi
    environment variables). Keep the `.bat` file CRLF. First run: `build.bat baseline`.
 6. Copy `examples/CLAUDE.md` to the project root and fill in the `<…>` parts. Copy `docs/mistake-log.md` and
    `docs/delphi-pitfalls.md` to a `docs/` folder in the project: `CLAUDE.md` loads the mistake log with `@docs/mistake-log.md`,
-   and it becomes the start of your own log. Documents `CLAUDE.md` mentions that you do not have yet (screen flow map, table
-   → code index, the mistake log's story file) are skipped until you write them.
+   and it becomes the start of your own log. Copy `docs/mistake-log-method.md` next to it: the log refers to it for how
+   it is kept; it is not loaded. Documents `CLAUDE.md` mentions that you do not have yet (screen flow map, table → code
+   index, the mistake log's story file) are skipped until you write them.
 7. Make a personal folder that is not committed (e.g. `personal/`): approved plans (`personal/plans/<id>-plan.md`, read by
    the close-out audit), `pas_edit.py` specs, the open-issues list, log copies. Put personal settings (initials for comment
    signatures, this folder's path) in `CLAUDE.local.md`.

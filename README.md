@@ -89,8 +89,9 @@ limits: **[docs/installation.md](docs/installation.md)**. Start with its first s
 │   └── templates/            # plan.md (section markers the tools read), reviews.md (review log, one row per round), test-guide.md
 ├── docs/
 │   ├── installation.md       # Requirements, installation, settings, localization, databases, limits
-│   ├── mistake-log.md        # Methodology, template, and 20 starter rules
-│   ├── delphi-pitfalls.md    # 26 recurring Delphi VCL + SQL pitfalls
+│   ├── mistake-log.md        # 19 starter rules (rule + check), loaded every session
+│   ├── mistake-log-method.md # Why the log is kept this way, its rules and the item template
+│   ├── delphi-pitfalls.md    # 27 recurring Delphi VCL + SQL pitfalls
 │   ├── build-baseline.md     # Deep dive into baseline warning management
 │   ├── case-study.md         # Step-by-step walkthrough of a real bug hunt
 │   └── tr/                   # Turkish documentation

@@ -92,8 +92,9 @@ Gereksinimler, adım adım kurulum, `claude-delphi.json`'daki her ayar, yerelle�
 │   └── templates/            # plan.md (araçların okuduğu bölüm işaretleri), reviews.md (inceleme kaydı, tur başına satır), test-guide.md
 ├── docs/
 │   ├── installation.md       # Gereksinimler, kurulum, ayarlar, yerelleştirme, veritabanları, sınırlar (Türkçesi: tr/kurulum.md)
-│   ├── mistake-log.md        # Yöntem, şablon ve 20 başlangıç kuralı (Türkçesi: tr/hata-defteri.md)
-│   ├── delphi-pitfalls.md    # Tekrarlayan 26 Delphi VCL + SQL tuzağı (Türkçesi: tr/delphi-tuzaklari.md)
+│   ├── mistake-log.md        # Her oturum yüklenen 19 başlangıç kuralı (Türkçesi: tr/hata-defteri.md)
+│   ├── mistake-log-method.md # Defterin yöntemi, kuralları ve madde şablonu (Türkçesi: tr/hata-defteri-yontemi.md)
+│   ├── delphi-pitfalls.md    # Tekrarlayan 27 Delphi VCL + SQL tuzağı (Türkçesi: tr/delphi-tuzaklari.md)
 │   ├── build-baseline.md     # Derleme tabanı yönetiminin ayrıntıları (Türkçesi: tr/derleme-tabani.md)
 │   ├── case-study.md         # Gerçek bir hata avının adım adım hikâyesi (Türkçesi: tr/vaka.md)
 │   └── tr/                   # Türkçe dokümantasyon

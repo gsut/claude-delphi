@@ -211,3 +211,10 @@ yeni SQL metni veri erişim katmanına bir de alan bilgisi sorgusu yaptırır (U
 - **UniDAC'ta `DefaultValues` kapatılınca** sunucu varsayılanlı NOT NULL kolon istemcide Required olur; `Post` sunucuya
   gitmeden "Field '…' must have a value" verir. `Options.RequiredFields := False` da gerekir; kolonlar
   `information_schema.columns`'tan bulunur (`is_nullable = 'NO'` ve `column_default` dolu).
+
+## 27. Windows'ta Python'un yönlendirilen çıktısı UTF-8 değildir
+
+Python dosyaya ya da boruya giden çıktıyı UTF-8 ile değil konsol kod sayfasıyla (cp1254, cp1252 …) yazar; ekranda aynı
+betik doğru görünür. Bu yüzden belgeye yazılan bir komut oradaki biçimiyle, yönlendirme ve boru dahil denenir, çıktısı
+sonraki adıma verilir (bkz. §10). `PYTHONUTF8=1` ya da `PYTHONIOENCODING=utf-8` verin, ya da betik dosyayı kendisi
+`encoding="utf-8"` ile yazsın.

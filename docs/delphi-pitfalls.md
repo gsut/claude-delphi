@@ -215,3 +215,10 @@ layer a metadata query (UniDAC field info), so the waste doubles.
 - **UniDAC: turning off `DefaultValues`** makes a NOT NULL column with a server default Required on the client; `Post` fails
   before reaching the server ("Field '…' must have a value"). Set `Options.RequiredFields := False` too; find the columns in
   `information_schema.columns` (`is_nullable = 'NO'` and `column_default` set).
+
+## 27. On Windows, Python's redirected output is not UTF-8
+
+Python writes output that goes to a file or a pipe in the console code page (cp1254, cp1252 …), not in UTF-8; on the
+screen the same script looks right. A command written into a document is therefore tried exactly as written,
+redirection and pipe included, and its output is fed to the next step (see also §10). Set `PYTHONUTF8=1` or
+`PYTHONIOENCODING=utf-8`, or have the script write the file itself with `encoding="utf-8"`.

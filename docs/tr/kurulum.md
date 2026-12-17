@@ -56,7 +56,8 @@ Aşağıdaki yollar proje köküne göredir (`.dpr`'nin bulunduğu dizin; bir Gi
    `DELPHI_PLATFORM`. `.bat` dosyası CRLF kalmalı. İlk çalıştırma: `build.bat baseline`.
 6. `examples/CLAUDE.md` → proje köküne; `<…>` yerlerini doldurun. `docs/mistake-log.md` ve `docs/delphi-pitfalls.md`'yi
    projede bir `docs/` dizinine kopyalayın: `CLAUDE.md` hata defterini `@docs/mistake-log.md` ile yükler, defter de kendi
-   defterinizin başlangıcı olur. `CLAUDE.md`'nin andığı ama henüz sizde olmayan belgeler (ekran akış haritası, tablo → kod
+   defterinizin başlangıcı olur. `docs/mistake-log-method.md`'yi de yanına kopyalayın: defter nasıl tutulacağı için ona
+   atıf yapar; o yüklenmez. `CLAUDE.md`'nin andığı ama henüz sizde olmayan belgeler (ekran akış haritası, tablo → kod
    dizini, defterin hikâye dosyası) siz yazana kadar atlanır.
 7. Depoya girmeyen bir kişisel dizin açın (ör. `personal/`): onaylanan planlar (`personal/plans/<id>-plan.md`, kapanış
    denetimi buradan okur), `pas_edit.py` spec'leri, açık işler listesi, log kopyaları. Kişisel ayarlar (yorum imzasındaki baş

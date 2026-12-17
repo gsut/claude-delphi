@@ -1,31 +1,46 @@
 # Changelog
 
-## Unreleased
+## v0.5.4 — 17.12.2026
 
-- Mistake log: the "verify a subagent's claim yourself" check (and Turkish copy) now also asks for the condition that
-  runs a "hidden / called" line. From real use: a review said "the other controls are hidden" and the hiding ran only
-  in one branch; anchoring the remaining controls made them overlap in the other branch. The close-out auditor caught it.
+Documents only: no hook, tool, skill or setting changed. The mistake log is shorter and its method moved to a document
+that is not loaded; its items gained checks from real use.
 
-- Mistake log [16] (and Turkish copy): turning a cell background into a font colour needs a check for cells without text
-  and for later font assignments in the same event. From real use: a marker column lost its meaning and several warnings
-  were overridden by a following colour line; the close-out auditor caught it.
+- Mistake log (and Turkish copy) shortened, since it is loaded every session: 2880 → 2418 words (2146 → 1845 in
+  Turkish), lines rewrapped at 120 characters. The items are reworded more tightly; no other check, command or item
+  number changed, and the items other documents refer to by number still carry the content they point at.
+  - `docs/mistake-log-method.md` (new, Turkish `docs/tr/hata-defteri-yontemi.md`): the method ("why a separate log",
+    its four rules, monthly review, item template, the note on starter items) moved here; it is not loaded. The log
+    keeps a short summary of the rules an AI needs when it adds an item. Installation step 6 copies it as well.
+  - [17] removed (number not reused): both traps are caught by the build check and described in
+    `delphi-pitfalls.md` §26; by the log's rule 4 what a tool catches does not go into the log.
+  - [18]: the "the hooks refuse / report" line removed; it was information, not a check.
+  - [1]: the note on Python's redirected output on Windows moved to `delphi-pitfalls.md` §27 (new, and Turkish copy);
+    [1] points to it.
+- Mistake log [6] (and Turkish copy): the "verify a subagent's claim yourself" check now also asks for the condition
+  that runs a "hidden / called" line. From real use: a review said "the other controls are hidden" and the hiding ran
+  only in one branch; anchoring the remaining controls made them overlap in the other branch. The close-out auditor
+  caught it.
+- Mistake log [16] (and Turkish copy): turning a cell background into a font colour needs a check for cells without
+  text and for later font assignments in the same event. From real use: a marker column lost its meaning and several
+  warnings were overridden by a following colour line; the close-out auditor caught it.
 - Mistake log [5] (and Turkish copy): a search output that supports "none" or "only these readers" must not be cut by
-  `head`. From real use: a truncated `grep | head` hid the readers of a flag in another unit, and the plan wrongly called
-  them absent; the close-out auditor caught it.
+  `head`. From real use: a truncated `grep | head` hid the readers of a flag in another unit, and the plan wrongly
+  called them absent; the close-out auditor caught it.
 - Mistake log [13] (and Turkish copy): a deviation from the request is named in the delivery report together with the
-  note that has to go on that ticket. From real use: a tester sent a ticket back because the agreed deviation was not on it.
+  note that has to go on that ticket. From real use: a tester sent a ticket back because the agreed deviation was not
+  on it.
 - Mistake log [16] (and Turkish copy): when restoring temporarily changed state, list every property and dataset the
   routine changes (the `Filter` text as well as `Filtered`). From real use: a report left a filter text behind that the
   next screen switched on again.
 - Mistake log [5] (and Turkish copy): a query that counts the rows a stored procedure will touch copies the conditions
-  from the procedure body, earlier steps included. From real use: an approximated query reported 32 affected records, the
-  real condition gave 1; the close-out audit found it.
-- Mistake log [8] (and Turkish copy): clicking an already checked radio button or selected node fires no event, so a test
-  step first moves to another option. From real use: a test step could not reproduce the bug it was written for.
-- Mistake log [14] (and Turkish copy): a data-fix script writing to several tables lists their triggers first and orders
-  statements / conditions around a trigger that writes to another target; it ends with one query showing all targets.
-  From real use: a trigger copied the first table's fix into the second, so the second statement's condition matched 0 rows
-  and the record was left half-fixed.
+  from the procedure body, earlier steps included. From real use: an approximated query reported 32 affected records,
+  the real condition gave 1; the close-out audit found it.
+- Mistake log [8] (and Turkish copy): clicking an already checked radio button or selected node fires no event, so a
+  test step first moves to another option. From real use: a test step could not reproduce the bug it was written for.
+- Mistake log [14] (and Turkish copy): a data-fix script writing to several tables lists their triggers first and
+  orders statements / conditions around a trigger that writes to another target; it ends with one query showing all
+  targets. From real use: a trigger copied the first table's fix into the second, so the second statement's condition
+  matched 0 rows and the record was left half-fixed.
 - Mistake log [2] (and Turkish copy): before deleting rows because "no screen shows them", search for paths that
   create the missing link on their own; add the link instead of deleting, and try the deletion on a customer file with
   the rows marked by id beforehand. From real use: a cleanup in a stored procedure deleted rows a screen made visible by
