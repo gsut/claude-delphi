@@ -131,6 +131,11 @@ ekranın **klavye akışını** da sına.
 taşırken bunu **koda** yaz: `LATERAL (... ORDER BY ... LIMIT 1)` ya da tekilliği garanti eden kısıt. Toplama yapan
 sorguda beklenmedik tekrar her zaman önce JOIN yelpazelenmesi olarak sınanır.
 
+Süzgeç de taşınır. `while not Eof` döngüsünde koşul görünmez, ama küme onu DFM'de taşıyor olabilir: `Filtered`, `OnFilterRecord`,
+`FilterSQL`, `MasterSource`, `IndexFieldNames`. Hesabın döndüğü her küme için bunlar ve çalışırken onları değiştiren satırlar
+listelenir, her biri SQL'de `where` / `order by` olarak gösterilir. Eski ve yeni sonuç yalnız son kayıtta değil, sonrasında kayıt
+bulunan bir kayıt açıkken de karşılaştırılır.
+
 ## 15. Boş veri kümesinde `Edit` = `Insert`
 
 `TDataSet.Edit` boş bir kümede `Insert` çağırır. "Yalnız düzenliyorum" sanılan kod — ya da kümeye bağlı bir DB denetimine
@@ -211,6 +216,15 @@ yeni SQL metni veri erişim katmanına bir de alan bilgisi sorgusu yaptırır (U
 - **UniDAC'ta `DefaultValues` kapatılınca** sunucu varsayılanlı NOT NULL kolon istemcide Required olur; `Post` sunucuya
   gitmeden "Field '…' must have a value" verir. `Options.RequiredFields := False` da gerekir; kolonlar
   `information_schema.columns`'tan bulunur (`is_nullable = 'NO'` ve `column_default` dolu).
+- **Başka bir formun içine konan form (`Parent := …`) gösterilirken başka monitöre kayabilir.** VCL formu etkin formun
+  monitörüne taşır (`TCustomForm.SetWindowToMonitor`; `DefaultMonitor` varsayılanı `dmActiveForm`) ve ekran koordinatını ana
+  formun içindeki konum gibi yazar. Etkin form başka monitördeyse (ör. ekran dışına alınmış açılış ekranı) form ana
+  pencerenin dışına düşer; `Visible` ve `IsWindowVisible` yine True döner. Göstermeden önce `DefaultMonitor := dmDesktop`
+  verilir. Tek monitörlü makinede hiç görülmez.
+- **`S.ToLower` / `S.ToUpper` ve `AnsiLowerCase` Windows'un diline bakar.** Türkçe makinede `I` → `ı`, `i` → `İ` olur; aramak için
+  küçültülen ad bulunamaz (`--OPENFILE` → `--openfıle`). Ad, anahtar, komut ve dosya uzantısı `LowerCase` / `UpperCase` (yalnız
+  ASCII) ya da `SameText` ile karşılaştırılır; dile bakanlar kullanıcının okuyacağı metin içindir. Test örneği büyük `I`
+  içermezse görülmez.
 
 ## 27. Windows'ta Python'un yönlendirilen çıktısı UTF-8 değildir
 

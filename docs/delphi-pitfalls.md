@@ -132,6 +132,11 @@ A lookup done with `Locate`, `FieldByName` (first record) or `RecordCount > 0` h
 the logic into SQL, write that **into the code**: `LATERAL (... ORDER BY ... LIMIT 1)` or a constraint guaranteeing
 uniqueness. Unexpected duplication in an aggregating query is always first tested as JOIN fan-out.
 
+The filter has to move too. A `while not Eof` loop shows no condition, but the dataset may carry one in the DFM: `Filtered`,
+`OnFilterRecord`, `FilterSQL`, `MasterSource`, `IndexFieldNames`. List these for every dataset the calculation walks, plus the
+lines that change them at run time, and show each one as a `where` / `order by` in the SQL. Compare old and new results with
+a record open that has later records after it, not only with the last one.
+
 ## 15. `Edit` on an empty dataset = `Insert`
 
 `TDataSet.Edit` calls `Insert` on an empty dataset. Code believed to "only edit" — or a user typing into a DB control bound
@@ -215,6 +220,15 @@ layer a metadata query (UniDAC field info), so the waste doubles.
 - **UniDAC: turning off `DefaultValues`** makes a NOT NULL column with a server default Required on the client; `Post` fails
   before reaching the server ("Field '…' must have a value"). Set `Options.RequiredFields := False` too; find the columns in
   `information_schema.columns` (`is_nullable = 'NO'` and `column_default` set).
+- **A form placed inside another form (`Parent := …`) can jump to another monitor when shown.** The VCL moves a form to the
+  active form's monitor (`TCustomForm.SetWindowToMonitor`; `DefaultMonitor` is `dmActiveForm` by default) and writes the
+  screen coordinates as if they were the position inside the parent. If the active form is on another monitor (for example
+  a splash form parked off-screen), the child lands outside its parent; `Visible` and `IsWindowVisible` still say True. Set
+  `DefaultMonitor := dmDesktop` before showing it. It never shows on a single-monitor machine.
+- **`S.ToLower` / `S.ToUpper` and `AnsiLowerCase` follow the Windows language.** On a Turkish machine `I` becomes `ı` and `i`
+  becomes `İ`, so a name lower-cased for a lookup is no longer found (`--OPENFILE` → `--openfıle`). Compare names, keys, commands
+  and file extensions with `LowerCase` / `UpperCase` (ASCII only) or `SameText`; the language-aware ones are for text the user
+  reads. A test example needs a capital `I` to show it.
 
 ## 27. On Windows, Python's redirected output is not UTF-8
 

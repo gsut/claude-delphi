@@ -45,13 +45,16 @@ exist (0 there too = the method is broken). Output backing "none" or "only these
 first; over the limit, narrow the search and read it all. Before reporting a number, check for duplicate lines
 (`sort | uniq -d` prints nothing); when counting code, drop comment lines and open three results by hand. A query
 counting the rows a stored procedure will touch copies its conditions from the procedure body, earlier steps' filters
-included (temporary tables, status columns), and names the step it mirrors.
+included (temporary tables, status columns), and names the step it mirrors. When "this cannot happen" rests on a count
+taken from one snapshot (highest number, row exists), list the user actions that change that count (delete, undo, reset,
+re-import) and read the conclusion again for each.
 
 **[6] A claim in a sub-agent's report is not presented to the developer as fact until you have verified it yourself.**
 The report is another model's output: wrong things arrive with the same confidence.
 *Check:* for every "the code does X" sentence carried from the report to the developer, open the file:line yourself
 (is the call in a comment; what does the file on disk say; for "X is hidden / called", which branch or flag runs it).
-An unverified claim is marked "reported by the review, not verified by me".
+An unverified claim is marked "reported by the review, not verified by me". Before saying "you can ship / commit this",
+check whether a review that covers the change is still running; if so, write "do not ship before the review ends".
 
 **[7] Analysis does not start without searching our own documents.**
 *Check:* `grep -rn -i "<name>" docs/*.md` with the relevant unit / routine / table names; read the documents found and
@@ -67,15 +70,21 @@ in the DFM (form → tab → panel), its `Caption` **and** its `Visible`; if a s
 on top. Where a test step or plan sentence expects a click or mouse behaviour, read the object's `On…` binding in the
 DFM and the event body; a condition comparing coordinates (`PtInRect`, `ScreenToClient`) needs both sides in the same
 parent's coordinates. Clicking an already checked radio button or an already selected node fires no event: the step
-first moves to another option.
+first moves to another option. For a step with Enter / Esc / Tab in a grid, read the grid's options and the columns'
+`ReadOnly`: with "Enter as Tab" and one writable column, Enter moves to the next row and posts; Esc undoes nothing.
 
 **[9] Before asking for a test, build a reachability table; show that the branch really runs on the test record.**
 *Check:* for every button / menu that calls the changed routine, read the `Visible` / `Enabled` assignments; state
 what a condition flag means from where it is assigned, not from its name (`grep -n "<Flag> *:="`). "Same output" is
 accepted only after showing that the changed line runs for that record. If nothing sets the triggering flag, the path
-is "unreachable". A change that opens a new write path (an editable cell, a menu or window that writes data) adds a
+is "unreachable". Read the event body of every intermediate button / menu a test step names: if it starts the very
+calculation under test, it leaves the step; if the step edits a cell, show that the cell is unlocked on the test
+record and that the value given changes the result (from the formula, with the expected new figure). The expected figure
+is taken from the field the named window shows (net after deductions, rounded), not from an intermediate total. A change that opens a new write path (an editable cell, a menu or window that writes data) adds a
 row for the project's read-only / protected modes: what happens on that path, and does the neighbouring screen's
-protection apply the same rule?
+protection apply the same rule? If screen behaviour was tried in a small test program, list the real program's state at
+that moment and build it into the trial (active form, off-screen / hidden windows, number and position of monitors,
+maximized state); every condition left out is reported as "not tried" when the developer is asked to test.
 
 ### Scope and generalisation
 
@@ -95,7 +104,8 @@ everything the old call did.**
 *Check:*
 - The plan has a table: each removed / narrowed / conditioned call → what the old call also did (when the condition is
   **not** met, before an early `exit`; side effects of `Close` or a cleanup) → test step. When a delete is narrowed to
-  "only my rows", re-read the loops and queries that read the same table next.
+  "only my rows", re-read the loops and queries that read the same table next. After the change, list the call names in
+  the diff's removed lines (`grep "^-"`) and add the ones the table lacks.
 - Before putting a fix next to one call, list all callers of the routine; if all share the defect, the fix goes inside
   the routine. Before changing a form's event handler, find every place that creates the form.
 
@@ -105,7 +115,9 @@ everything the old call did.**
 *Check:* confirm the count with a second method (`tools/pas_callers.py`, another pattern or `/review`). After every
 change to a DFM `DataSource`, run `tools/dfm_field_check.py`. When a `Locate` / query is changed to read a different
 row, list **every** field read from that row (the routine's return value included) and compare its value in the old
-and the new row in the data. Before saying what a component (a menu, a data source) is bound to, search the DFM by the
+and the new row in the data. For every line that writes to a dataset (`.Edit` / `.Post`), show the call above it that
+positions **that** dataset; rebuild this list when a dataset is split in two or a positioning call is removed. Before
+saying what a component (a menu, a data source) is bound to, search the DFM by the
 object's name, not by a property name (`grep -n "= <Name>$" <form>.dfm`: `PopupMenu`, `DropDownMenu`, `DataSource` …
 all show up); every binding found goes into the plan.
 
@@ -129,17 +141,32 @@ has to go on **that** ticket, so the tester does not judge the work by the old t
 is filled") is also enforced in code (`LIMIT 1`, a constraint, a condition). An unmeasured assumption in the plan's
 Assumptions section that a deleting / terminating / writing condition depends on ("a client opens one session") is
 measured before the code; if postponed, the plan says "not measured, this condition depends on it" and the measurement
-is the first test step. A data-fix script writing to several tables first lists each target's triggers (`pg_trigger`,
+is the first test step. A condition that picks or sums rows by a flag (`is_leaf = 1`) is counted both ways on all the
+data at hand: do all wanted rows carry the flag, and is every row with the flag a wanted one. A data-fix script writing to several tables first lists each target's triggers (`pg_trigger`,
 `pg_get_triggerdef`); if a trigger writes to another target, order the statements and their conditions around it (a
-condition also accepts the half-fixed state) and end with one query that shows all targets together.
+condition also accepts the half-fixed state) and end with one query that shows all targets together. Before any script
+(a trial script too) is handed over, **every** statement in it goes through `EXPLAIN` with the read-only user, and the
+number tried equals the number in the script ("permission denied" = valid): column names in a PL/pgSQL body are only
+checked when that line runs, so a script that parses is not a script that works.
 
 **[15] Fix the source of a derived column BEFORE the derivation runs.**
 *Check:* verify, in code order, who reads the field being fixed and whether that read comes before or after the fix.
 When work moves to another moment (say from "theme is applied" to "window is resized"), search for assignments that
 change each global / field it reads between the two moments (`grep -n "<Name> *:="`); if there is one, store the value
-at the old moment and read it from there. When an event handler calls a new routine that reads a dataset field, find
+at the old moment and read it from there. When a **write** (saved state, a cache) moves to a less frequent moment, list
+every place that reads what it writes and read what each does when the saved value is stale (does restoring a selection
+fire an event that overwrites a global?). When an event handler calls a new routine that reads a dataset field, find
 where the handler opens / positions that dataset (`grep -n "<DataSet>\.\(Open\|Locate\)"`) and put the call after it:
-a field of a closed dataset raises no error, it reads as False / 0.
+a field of a closed dataset raises no error, it reads as False / 0. Before saying what a loop over a dataset
+(`while not eof`) writes, or adding code that relies on it, read the dataset's `Filtered`, `OnFilterRecord` and
+`MasterSource` in the DFM and show the value the filter's flag has on that path: a filter can hide every row.
+
+**[21] An index is not "only speed": it can change which row an unordered statement finds, in the old program too.**
+*Check:* before adding an index, search the procedures and queries that read the table for unordered single-row picks
+(`update … from` with several matches, `limit 1` without `order by`, `select … into`); compare the row each one picks
+with the new index and without it (disable it with `column + 0`). If they differ, the new index also carries the
+ordering columns of the index used today. To find out which row the program's statement picks, run the statement as it
+is: an added `limit` or a shorter column list changes the order of rows that tie.
 
 ### Delphi and component behaviour
 
@@ -173,6 +200,11 @@ a field of a closed dataset raises no error, it reads as False / 0.
   check when it refuses with "occurs 0 times").
 - *Manual check:* before rewriting a file the developer has fixed on disk, read the on-disk version. After the edit,
   `git diff --ignore-cr-at-eol -- <file>` shows only the intended lines; the written text is verified with `grep`.
+- *Git commands handed to the developer:* first find out who converts line endings (`git ls-files --eol`: `i/lf w/crlf`
+  with no `.gitattributes` means the developer's Git client does it, not the command line). `git add` / `commit -a` on
+  the command line then stores CRLF, the whole file counts as changed and a cherry-pick conflicts; use
+  `git -c core.autocrlf=true add <files>`. Rehearse the sequence on copies **without** stripping line endings, and put
+  a visible check with its expected output (`git log -2 --oneline`) before every tag, delete or push.
 
 **[19] Close-out: is the fix active in the code, are the documents current?**
 *Check:* show the fix line in today's source with `grep`; find other documents mentioning the subject with `grep -ln`

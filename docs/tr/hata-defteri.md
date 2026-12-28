@@ -46,13 +46,16 @@ veride doğrulanmadı" diye işaretlenir.
 `| wc -l`; sınırı geçiyorsa arama daraltılıp tamamı okunur. Bir sayı raporlanmadan önce yinelenen satıra bakılır
 (`sort | uniq -d` boş döner); kod sayımında yorum satırları ayıklanır ve üç sonuç elle açılır. Bir saklı yordamın kaç
 satıra dokunacağını sayan sorgu, koşullarını yordamın gövdesinden, önceki adımların süzgeçleri (geçici tablo, durum
-kolonu) dahil kopyalar ve hangi adıma karşılık geldiğini söyler.
+kolonu) dahil kopyalar ve hangi adıma karşılık geldiğini söyler. "Olamaz" sonucu tek bir anın sayımına (en büyük numara,
+satır var mı) dayanıyorsa, o sayıyı değiştiren kullanıcı eylemleri (silme, geri alma, sıfırlama, yeniden getirme)
+listelenir ve sonuç her biri için yeniden okunur.
 
 **[6] Bir alt ajanın raporundaki iddia, kendi gözünle doğrulanmadan geliştiriciye olgu olarak sunulmaz.**
 Rapor bir başka modelin çıktısıdır: yanlış da aynı güvenle gelir.
 *Kontrol:* rapordan geliştiriciye taşınan her "kod şunu yapıyor" cümlesi için dosya:satır kendin açılır (çağrı yorumda
 mı; dosyanın diskteki hâli ne; "X gizleniyor / çağrılıyor" iddiasında onu hangi dal ya da bayrak çalıştırıyor).
-Doğrulanmayan iddia "incelemenin bildirdiği, doğrulamadım" diye işaretlenir.
+Doğrulanmayan iddia "incelemenin bildirdiği, doğrulamadım" diye işaretlenir. "Dağıtabilirsin / commit edebilirsin" demeden
+önce o değişikliği kapsayan, süren bir inceleme var mı bakılır; varsa "inceleme bitmeden dağıtma" yazılır.
 
 **[7] Analize kendi belgelerimizi aramadan başlanmaz.**
 *Kontrol:* ilgili birim / yordam / tablo adlarıyla `grep -rn -i "<ad>" docs/*.md`; çıkan belge okunur, bulgu "belgede
@@ -68,13 +71,21 @@ varsa (iki `alClient`, aynı konum) o yolda hangisinin gizlendiği kodda göster
 Test adımı ya da plan cümlesi bir tıklama / fare davranışı bekliyorsa nesnenin DFM'deki `On…` bağı ve olay gövdesi
 okunur; koordinat karşılaştıran koşulda (`PtInRect`, `ScreenToClient`) iki taraf aynı ebeveynin koordinatında
 olmalıdır. Zaten işaretli radyo düğmesine ya da seçili düğüme tıklamak olay üretmez: adım önce başka seçeneğe geçirir.
+Izgarada Enter / Esc / Tab içeren adımda ızgaranın seçenekleri ve sütunların `ReadOnly`'si okunur: "Enter, Tab gibi"
+açıkken yazılabilen tek sütunda Enter alt satıra geçip kaydı yazar, Esc bir şey geri almaz.
 
 **[9] Test istemeden önce erişilebilirlik tablosu; test kaydında dalın gerçekten çalıştığını göster.**
 *Kontrol:* değişen yordamı çağıran her düğme / menü için `Visible` / `Enabled` atamaları okunur; koşul bayrağının
 anlamı adından değil atandığı yerden söylenir (`grep -n "<Bayrak> *:="`). "Aynı çıktı" ancak değişen satırın o kayıtta
-çalıştığı gösterildikten sonra kabul edilir. Tetikleyici bayrağı açan yer yoksa yol "erişilemez"dir. Yeni bir yazma
-yolu açan değişiklik (düzenlenebilir hücre, veri yazan menü ya da pencere) tabloya projenin salt okunur / korumalı
-modları için bir satır ekler: o yolda ne olur, komşu ekranın koruması aynı kuralı uyguluyor mu?
+çalıştığı gösterildikten sonra kabul edilir. Tetikleyici bayrağı açan yer yoksa yol "erişilemez"dir. Test adımında adı
+geçen her ara düğmenin / menünün olay gövdesi okunur: denenecek hesabı kendisi başlatıyorsa adımdan çıkarılır; adım bir
+hücreyi değiştirtiyorsa o hücrenin test kaydında kilitsiz olduğu ve verilen değerin sonucu değiştirdiği (formülle, beklenen yeni
+tutarla) gösterilir. Beklenen sayı, adı geçen pencerenin gösterdiği alandan alınır (kesintiden sonraki net, yuvarlanmış), ara toplamdan
+değil. Yeni bir yazma yolu açan değişiklik (düzenlenebilir hücre, veri yazan menü ya da pencere) tabloya projenin salt okunur / korumalı
+modları için bir satır ekler: o yolda ne olur, komşu ekranın koruması aynı kuralı uyguluyor mu? Ekran davranışı küçük bir
+deneme programında sınandıysa gerçek programın o andaki durumu listelenip denemeye kurulur (etkin form, ekran dışındaki /
+gizli pencereler, monitör sayısı ve yeri, ekranı kaplama); kurulmayan her koşul geliştiriciden test istenirken "denenmedi"
+diye yazılır.
 
 ### Kapsam ve genelleme
 
@@ -94,7 +105,8 @@ ve eski çağrının yaptığı her işi oku.**
 *Kontrol:*
 - Planda tablo bulunur: kaldırılan / daraltılan / koşula bağlanan her çağrı → eski çağrının yaptığı öbür işler (koşul
   **sağlanmadığında**, erken `exit`'ten önce; `Close` ya da temizlik yan etkileri) → test adımı. Bir silme "yalnız
-  benim satırlarım"a daraltılınca ardından aynı tabloyu okuyan döngü ve sorgular yeniden okunur.
+  benim satırlarım"a daraltılınca ardından aynı tabloyu okuyan döngü ve sorgular yeniden okunur. Uygulamadan sonra
+  farkın silinen satırlarındaki (`grep "^-"`) çağrı adları listelenir; tabloda olmayan ad eklenir.
 - Düzeltmeyi bir çağrının yanına koymadan önce yordamın bütün çağıranları listelenir; hepsi aynı eksiği taşıyorsa
   düzeltme yordamın içine gider. Bir formun olay işleyicisi değişmeden önce formu oluşturan her yer aranır.
 
@@ -104,7 +116,9 @@ ve eski çağrının yaptığı her işi oku.**
 *Kontrol:* sayı ikinci bir yöntemle (`tools/pas_callers.py`, farklı desen ya da `/review`) doğrulanır. DFM'de
 `DataSource` değiştiren her turdan sonra `tools/dfm_field_check.py` çalıştırılır. Bir `Locate` / sorgu başka bir satırı
 okuyacak biçimde değişiyorsa o satırdan okunan **her** alan (yordamın dönüş değeri dahil) listelenir ve eski ile yeni
-satırdaki değeri veride karşılaştırılır. Bir bileşenin (menü, veri kaynağı) nelere bağlı olduğu söylenmeden önce
+satırdaki değeri veride karşılaştırılır. Kümeye yazan her satırın (`.Edit` / `.Post`) üstünde **o kümeyi** konumlayan
+çağrı gösterilir; küme ikiye bölünürken ya da konumlayan çağrı kalkarken bu liste yeniden çıkarılır. Bir bileşenin
+(menü, veri kaynağı) nelere bağlı olduğu söylenmeden önce
 DFM'de özellik adıyla değil nesne adıyla aranır (`grep -n "= <Ad>$" <form>.dfm`: `PopupMenu`, `DropDownMenu`,
 `DataSource` … hepsi çıkar); çıkan her bağ plana yazılır.
 
@@ -127,18 +141,33 @@ gerektiğini söyler; yoksa testçi işi eski metne göre değerlendirir.
 (tıklamaya değil gerçek farka bağlanır). Yorum satırına giren varsayım ("tablo tekil", "alan dolu") kodda da zorlanır
 (`LIMIT 1`, kısıt, koşul). Planın Varsayımlar bölümünde ölçülmemiş duran ve silen / kesen / yazan bir koşulun
 dayandığı varsayım ("istemci tek oturum açar") koddan önce ölçülür; ertelenirse plana "ölçülmedi, şu koşul buna
-dayanıyor" yazılır ve ilk test adımı o ölçüm olur. Birden fazla tabloya yazan veri düzeltme betiği önce her hedefin
+dayanıyor" yazılır ve ilk test adımı o ölçüm olur. Satırları bir işarete göre seçen / toplayan koşulda (`is_leaf = 1`)
+iki yön de eldeki bütün veride sayılır: aranan satırların hepsi işareti taşıyor mu, işareti taşıyanların hepsi aranan
+satır mı. Birden fazla tabloya yazan veri düzeltme betiği önce her hedefin
 tetikleyicilerini listeler (`pg_trigger`, `pg_get_triggerdef`); tetikleyici öbür hedefe yazıyorsa cümlelerin sırası ve
 koşulları ona göre kurulur (koşul yarım düzelmiş hâli de kabul eder), betik bütün hedefleri birlikte gösteren tek
-sorguyla biter.
+sorguyla biter. Bir betik (deneme betiği de) verilmeden önce içindeki **her** cümle salt okunur kullanıcıyla `EXPLAIN`'den
+geçirilir ve denenen cümle sayısı betiktekiyle eşitlenir ("permission denied" = geçerli): PL/pgSQL gövdesindeki kolon
+adları ancak o satır çalışınca denetlenir, hatasız okunan betik çalışan betik demek değildir.
 
 **[15] Türetilmiş kolonu besleyen kaynak türetme çağrısından ÖNCE düzeltilir.**
 *Kontrol:* düzeltilecek alanı kimin okuduğu ve okumanın düzeltmeden önce mi sonra mı olduğu kod sırasıyla doğrulanır.
 Bir iş başka bir ana taşınırken (ör. "tema uygulanırken"den "pencere boyutlanırken"e) okuduğu her global / alan için
 iki an arasında onu değiştiren atama aranır (`grep -n "<Ad> *:="`); varsa değer eski anda saklanıp oradan okunur.
+Bir **yazma** (kayıtlı durum, önbellek) daha seyrek bir ana taşınırken yazdığını okuyan her yer listelenir ve kayıt eski
+kaldığında ne yaptığı okunur (seçimi geri yüklemek bir olay tetikleyip bir globali eziyor mu?).
 Bir olay işleyici, veri kümesi alanı okuyan yeni bir yordamı çağıracaksa işleyicinin o kümeyi açtığı / konumladığı
 satır bulunur (`grep -n "<Küme>\.\(Open\|Locate\)"`) ve çağrı ondan sonraya konur: kapalı kümede alan hata vermez,
-False / 0 okunur.
+False / 0 okunur. Küme üzerinde dönen bir döngünün (`while not eof`) ne yazacağı söylenmeden ya da ona göre kod
+eklenmeden önce kümenin DFM'deki `Filtered`, `OnFilterRecord` ve `MasterSource`'u okunur, süzgecin bayrağının o yoldaki
+değeri gösterilir: süzgeç bütün satırları gizleyebilir.
+
+**[21] İndeks "yalnız hız" değildir: sırasız cümlenin hangi satırı bulduğunu, eski programda da, değiştirebilir.**
+*Kontrol:* indeks eklemeden önce tabloyu okuyan yordam ve sorgularda sırasız tek satır seçimi aranır (`update … from`'da
+birden çok eşleşme, `order by`'sız `limit 1`, `select … into`); her birinin seçtiği satır yeni indeksle ve onsuz
+(`kolon + 0` ile devre dışı) karşılaştırılır. Fark varsa yeni indeks, bugün kullanılan indeksin sıra kolonlarını da taşır.
+Programın cümlesinin hangi satırı bulduğu denenirken cümle aynen çalıştırılır: eklenen `limit` ya da daraltılan kolon
+listesi, sırası eşit satırların yerini değiştirir.
 
 ### Delphi ve bileşen davranışı
 
@@ -171,6 +200,11 @@ False / 0 okunur.
 - *Elle kontrol:* geliştiricinin diskte düzelttiği dosya yeniden yazılmadan önce diskteki sürümü okunur. Düzenlemeden
   sonra `git diff --ignore-cr-at-eol -- <dosya>` yalnız istenen satırları gösterir; yazılan metin `grep` ile
   doğrulanır.
+- *Geliştiriciye verilen Git komutu:* önce satır sonunu kimin çevirdiğine bakılır (`git ls-files --eol`: `i/lf w/crlf`
+  ve `.gitattributes` yoksa çeviren geliştiricinin Git istemcisidir, komut satırı değil). Komut satırından `git add` /
+  `commit -a` depoya CRLF koyar, dosyanın tamamı değişmiş sayılır ve cherry-pick çakışır; doğrusu
+  `git -c core.autocrlf=true add <dosyalar>`. Komut dizisi kopyada satır sonları **ayıklanmadan** denenir; her etiket,
+  silme ya da gönderme adımından önce beklenen çıktısıyla bir kontrol satırı (`git log -2 --oneline`) yazılır.
 
 **[19] Kapanış: düzeltme kodda etkin mi, belgeler güncel mi.**
 *Kontrol:* düzeltme satırı bugünkü kaynakta `grep` ile gösterilir; konuyu anan öbür belgeler `grep -ln` ile bulunur ve

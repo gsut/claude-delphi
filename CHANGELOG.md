@@ -1,5 +1,62 @@
 # Changelog
 
+## Unreleased
+
+- Mistake log [6] (and Turkish copy): nothing is called ready to ship while a review that covers it is still running. From
+  real use: a script was cleared for release, then the review raised two questions about it; "wait" came after the release.
+- Delphi pitfalls 14 (and Turkish copy): when dataset code moves into SQL, the dataset's DFM filter, master link and order
+  move with it. From real use: a loop with no visible condition ran over a dataset filtered to "up to the current record";
+  the stored procedure that replaced it read every row, and a later row of the same month left the last total empty.
+- Mistake log [14] (and Turkish copy): a condition that picks or sums rows by a flag is counted both ways. From real use:
+  a total was changed to "sum of the rows marked as leaf"; every leaf carried the mark, but in 7 of 489 archived files a
+  parent carried it too, and its amount would have been added twice.
+- Mistake log [21] (and Turkish copy): the program's statement is tried as it is, without an added `limit` or a shorter
+  column list. From real use: a query ordered by a column with ties was tried with `limit 3`; it returned another row
+  than the program got, so the amount predicted for the developer's screen test was wrong (the bug itself was real).
+- Mistake log [14] (and Turkish copy): every statement of a script goes through `EXPLAIN` with the read-only user before
+  the script is handed over. From real use: a trial script was called checked because it parsed and stopped at a function
+  that did not exist yet; the lines after that point were never checked, and one named a column the table does not have.
+- Mistake log [5] (and Turkish copy): a "cannot happen" that rests on a count from one snapshot is read again for every
+  user action that changes the count. From real use: leftover rows were called harmless because their record numbers were
+  below the highest one in use; deleting the newest records lowers that number, and the next record gets an old one.
+- Mistake log [15] (and Turkish copy): when a write (saved state, a cache) moves to a less frequent moment, its readers
+  are listed and checked for what they do with a stale value. From real use: saving a tree's state was moved from every
+  click to form close for speed; restoring the selection then fired the change event and overwrote the current item,
+  so a "recalculate" button always jumped back to the item selected at the last close.
+- Mistake log [11] (and Turkish copy): every line that writes to a dataset needs a visible call that positions that same
+  dataset. From real use: a shared dataset was split in two, the write moved to the new one and the positioning stayed
+  on the old one; the user's choice was saved into another record.
+- Mistake log [18] (and Turkish copy): a check for Git commands handed to the developer. From real use: the repository
+  stored LF, the developer's Git client did the conversion, and a command-line `commit -a` stored four files with CRLF;
+  the cherry-pick that followed made no commit and the release tag landed on the old one. The rehearsal had stripped
+  the line endings and hid it.
+- Mistake log [15] (and Turkish copy): the filter of a dataset is read before explaining what a loop over it writes.
+  From real use: empty columns were blamed on a closed dataset and code was added to open it; the loop's own dataset
+  was filtered by a global flag and showed no rows at all, so the added code did nothing. The developer's first trial
+  disproved the explanation.
+- Delphi pitfalls §26 (and Turkish copy): a form placed inside another form can jump to another monitor when shown
+  (`DefaultMonitor`). From real use: an information panel was "visible" in every check and in a small test program, but
+  the user never saw it; the active form was a splash form parked off-screen, on the side of the second monitor.
+  Mistake log [9] (and Turkish copy) gained the matching check: the real program's state is built into the small trial.
+- Mistake log [21], new (and Turkish copy): an index can change which row an unordered statement finds. From real use:
+  an index added for speed was called harmless to the old program; an old procedure picked a group with an unordered
+  `update … from`, and the new index made it pick another one. A before / after comparison of results found it.
+- Delphi pitfalls §26 (and Turkish copy): `ToLower` / `ToUpper` follow the Windows language. From real use: a command-line
+  parser that promised case-insensitive names rejected every command written with a capital `I` on a Turkish machine; the
+  existing test used a name without that letter, a unit test for a new command found it.
+- Mistake log [9] (and Turkish copy): the event body of every button a test step names is read. From real use: a step
+  meant to try one calculation path went through a button that ran the calculation itself, and another asked for a price
+  change where almost every cell was locked; both trials "passed" without exercising the change.
+- Mistake log [8] (and Turkish copy): a test step with Enter / Esc / Tab in a grid is checked against the grid's options
+  and the read-only columns. From real use: "type 10, Enter, Esc, the value returns to 0" was expected; Enter had moved
+  to the next row and saved the value, so the program was right and the expected result was wrong.
+- Mistake log [20] (and Turkish copy): the table of removed calls is compared with the diff after the change. From real
+  use: the table was written from the plan and lacked two calls; one of them hid a state in which old files could no
+  longer open a screen. The close-out auditor found it.
+- Mistake log [9] (and Turkish copy): the expected figure in a test step is the one the named window shows. From real
+  use: the step gave a gross total while the window shows the net after an earlier deduction; the program was right, and
+  the developer had to report the difference before the data explained it.
+
 ## v0.5.4 — 17.12.2026
 
 Documents only: no hook, tool, skill or setting changed. The mistake log is shorter and its method moved to a document
